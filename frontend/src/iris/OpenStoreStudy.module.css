@@ -1,0 +1,258 @@
+.caseStudy {
+  position: absolute;
+  inset: max(74px, 12%) var(--pad);
+  display: grid;
+  grid-template-columns: 39% 40%;
+  grid-template-rows: minmax(0, 1fr);
+  justify-content: space-between;
+  align-items: center;
+  font-size: clamp(14px, min(1.12vw, 2.1dvh), 24px);
+  line-height: 1.52;
+  color: #f5f8ff;
+  text-wrap: pretty;
+  text-shadow: 0 1px 8px #050912;
+}
+
+.caseStudy::before {
+  content: "";
+  position: absolute;
+  inset: -12% 0 -12% calc(-1 * var(--pad));
+  background: radial-gradient(
+    ellipse 43% 76% at 19% 48%,
+    #030710cc,
+    #04091599 61%,
+    transparent
+  );
+}
+
+.intro,
+.notes {
+  position: relative;
+  pointer-events: auto;
+  min-height: 0;
+  max-height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #bdcff099 transparent;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  margin-inline: -8px;
+  padding: 8px;
+}
+
+/* The heading receives focus on entry. Tab reaches Back first. */
+.intro > a {
+  order: -1;
+  flex: none;
+}
+
+.intro h1 {
+  font-size: clamp(38px, min(6.1vw, 11dvh), 150px);
+  letter-spacing: -0.058em;
+  font-weight: 350;
+  line-height: 1.14;
+  margin: 0.19em 0 0.27em;
+}
+
+.details {
+  display: flex;
+  gap: 0.25em 1.3em;
+  flex-wrap: wrap;
+  font-size: 0.9em;
+  color: var(--muted);
+}
+
+.details span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  color: #e7fca2;
+}
+
+.details span::before {
+  content: "";
+  width: 0.48em;
+  height: 0.48em;
+  border-radius: 50%;
+  background: var(--acid);
+  box-shadow: 0 0 10px #daff6080;
+}
+
+.intro p {
+  margin: 1.45em 0;
+  max-width: 31em;
+  font-size: 1.12em;
+}
+
+.actions,
+.intro a {
+  display: flex;
+  align-items: center;
+}
+
+.actions {
+  flex-wrap: wrap;
+  gap: 0.5em 1.4em;
+}
+
+.intro a {
+  gap: 0.7em;
+  width: fit-content;
+  font-size: max(14px, 0.94em);
+  min-height: 44px;
+}
+
+.intro a span {
+  font-size: 1.3em;
+  color: var(--acid);
+}
+
+.intro a:hover {
+  color: var(--acid);
+}
+
+.visit {
+  font-weight: 600;
+  border-radius: 2em;
+  padding: 0.62em 1.24em;
+  background: #dcfa81;
+  text-shadow: none;
+  color: #101a23;
+}
+
+.intro .visit span {
+  color: inherit;
+}
+
+.intro .visit:hover {
+  background: #efffc3;
+  color: #101a23;
+}
+
+.notes {
+  padding: clamp(20px, 2.15vw, 48px);
+  border-block: 1px solid #bcd6ef58;
+  background: linear-gradient(139deg, #15243bd9, #0b1422cf);
+  backdrop-filter: blur(18px);
+}
+
+.notes h2 {
+  text-transform: uppercase;
+  color: #d1deef;
+  font-weight: 500;
+  font-size: max(12px, 0.78em);
+  letter-spacing: 0.13em;
+}
+
+.notes ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.notes li {
+  display: flex;
+  gap: 1.2em;
+  margin-top: 1.15em;
+  border-top: 1px solid #cbe0fa3b;
+  padding-top: 1.12em;
+}
+
+.notes li > span {
+  color: var(--acid);
+  font-variant-numeric: tabular-nums;
+  padding-top: 0.16em;
+  font-size: 0.88em;
+  letter-spacing: 0.08em;
+}
+
+.notes h3 {
+  margin: 0 0 0.38em;
+  font-weight: 550;
+  font-size: 1.18em;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+
+.notes p {
+  color: #dce6f5;
+}
+
+@media (max-width: 1120px) {
+  .caseStudy {
+    grid-template-columns: 42% 45%;
+    line-height: 1.42;
+  }
+  .notes li {
+    margin-top: 0.8em;
+    padding-top: 0.8em;
+    gap: 0.82em;
+  }
+}
+
+@media (min-aspect-ratio: 11/10) and (max-height: 640px) {
+  .caseStudy {
+    inset-block: 55px;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .intro p {
+    margin-block: 0.75em;
+  }
+  .notes {
+    padding: 14px;
+  }
+  .notes li {
+    margin-top: 0.65em;
+    padding-top: 0.65em;
+  }
+  .actions {
+    column-gap: 1em;
+  }
+}
+
+@media (max-aspect-ratio: 11/10), (max-width: 660px) {
+  .caseStudy {
+    display: block;
+    inset: max(66px, 9%) 0 max(80px, 11%);
+    overflow: auto;
+    scrollbar-width: thin;
+    pointer-events: auto;
+    overscroll-behavior: contain;
+    padding: 0 var(--pad) 12px;
+    font-size: clamp(14px, 3.7vw, 19px);
+    background: linear-gradient(90deg, #070b15b8, #0710205e);
+  }
+  .caseStudy::before {
+    display: none;
+  }
+  .intro,
+  .notes {
+    overflow: visible;
+    max-height: none;
+  }
+  .intro h1 {
+    font-size: clamp(36px, min(12vw, 8.5dvh), 76px);
+  }
+  .intro p {
+    margin: 1em 0;
+    font-size: 1.06em;
+  }
+  .notes {
+    margin-top: 1.1em;
+    padding: 1.1em;
+  }
+}
+
+@media (max-width: 375px) {
+  .actions {
+    column-gap: 0.85em;
+  }
+  .visit {
+    padding-inline: 1em;
+  }
+}

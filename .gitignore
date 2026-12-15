@@ -4,6 +4,9 @@ coverage/
 .vite/
 .env
 .env.*
+!.env.example
+.dev.vars
+.dev.vars.*
 *.log
 *.blend[0-9]*
 __pycache__/

@@ -1,0 +1,18 @@
+{
+  "name": "@nqs/backend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "dev": "node src/http.mjs",
+    "start": "node dist/src/http.mjs --production",
+    "build": "npm run typecheck && tsc -p tsconfig.build.json",
+    "test": "vitest run && node --test tests/http.test.mjs",
+    "lint": "eslint src tests functions vitest.config.ts",
+    "typecheck": "tsc --noEmit && node --check src/http.mjs",
+    "format:check": "prettier --check \"{src,tests,functions}/**/*.{ts,mjs}\" \"*.{json,ts}\""
+  }
+}
