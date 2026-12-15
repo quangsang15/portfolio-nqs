@@ -1,0 +1,594 @@
+.skipLink {
+  position: fixed;
+  top: -4rem;
+  left: 1rem;
+  z-index: 100;
+  background: var(--brass);
+  color: var(--ink);
+  padding: 0.6rem 1rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 0 0 6px 6px;
+  transition: top 0.2s var(--ease-out);
+}
+
+.skipLink:focus {
+  top: 0;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.progressTrack {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  z-index: 40;
+  background: rgba(233, 225, 207, 0.08);
+  pointer-events: none;
+}
+
+.progressBar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--brass), var(--brass-bright));
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+/*
+ * The stage and its sticky viewport are transparent overlays above the
+ * fixed canvas (z-index 0). They must not swallow pointer events: only
+ * interactive descendants (the overlay links, via `.layer a`) opt back in,
+ * so canvas pointer targets — the work nodes — stay reachable. The
+ * fallback stage uses a separate class and keeps normal hit testing.
+ */
+.stage {
+  position: relative;
+  height: 420vh;
+  pointer-events: none;
+}
+
+.stageViewport {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Programmatic focus targets for hash navigation: no visible outline. */
+.mainContent:focus,
+.stage:focus,
+.fallbackStage:focus,
+.section:focus,
+.sectionPanel:focus,
+.card:focus {
+  outline: none;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 6rem 1.25rem 4rem;
+  pointer-events: none;
+}
+
+.layer a {
+  pointer-events: auto;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--brass-bright);
+  margin: 0 0 1.2rem;
+}
+
+.heroTitle {
+  font-family: var(--font-display);
+  font-size: clamp(2.9rem, 9vw, 7.2rem);
+  line-height: 0.98;
+  font-weight: 600;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.heroTitle em {
+  font-style: italic;
+  color: var(--brass-bright);
+}
+
+.lead {
+  max-width: 38rem;
+  margin: 1.6rem auto 0;
+  font-size: clamp(1rem, 1.6vw, 1.18rem);
+  line-height: 1.65;
+  color: var(--bone-dim);
+  font-weight: 300;
+}
+
+.introTitle {
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 6vw, 4.4rem);
+  line-height: 1.05;
+  font-weight: 600;
+  margin: 0;
+}
+
+.hintRow {
+  margin-top: 2.4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--bone-dim);
+}
+
+.chevron {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-right: 2px solid var(--brass);
+  border-bottom: 2px solid var(--brass);
+  transform: rotate(45deg);
+  animation: descend 2.2s var(--ease-out) infinite;
+}
+
+@keyframes descend {
+  0%,
+  100% {
+    transform: rotate(45deg) translate(0, 0);
+    opacity: 0.5;
+  }
+  50% {
+    transform: rotate(45deg) translate(3px, 3px);
+    opacity: 1;
+  }
+}
+
+.pillLink {
+  margin-top: 1.8rem;
+  display: inline-block;
+  border: 1px solid var(--brass);
+  color: var(--bone);
+  text-decoration: none;
+  padding: 0.7rem 1.5rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition:
+    background 0.3s var(--ease-out),
+    color 0.3s var(--ease-out);
+}
+
+.pillLink:hover {
+  background: var(--brass);
+  color: var(--ink);
+}
+
+/* DOM equivalents of the canvas work nodes: one link per sample study. */
+.nodeLinkRow {
+  margin-top: 1.4rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  pointer-events: auto;
+}
+
+.nodeLink {
+  display: inline-block;
+  border: 1px solid var(--line);
+  color: var(--bone-dim);
+  text-decoration: none;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition:
+    background 0.3s var(--ease-out),
+    color 0.3s var(--ease-out),
+    border-color 0.3s var(--ease-out);
+}
+
+.nodeLink:hover,
+.nodeLink:focus-visible {
+  background: var(--brass);
+  border-color: var(--brass);
+  color: var(--ink);
+}
+
+/* ---- Fallback (reduced motion / no WebGL2 / context lost) ---- */
+
+.fallbackStage {
+  height: auto;
+  padding: 7rem 1.25rem 3rem;
+  max-width: 56rem;
+  margin: 0 auto;
+}
+
+.fallbackLayer {
+  position: relative;
+  inset: auto;
+  padding: 2rem 0;
+  pointer-events: auto;
+}
+
+.fallbackArt {
+  height: 11rem;
+  margin: 0 auto 2.5rem;
+  max-width: 26rem;
+  border: 1px solid var(--line);
+  background:
+    linear-gradient(
+      180deg,
+      transparent 0 31%,
+      rgba(224, 170, 94, 0.9) 31.5% 32.5%,
+      transparent 33% 63%,
+      rgba(224, 170, 94, 0.55) 63.5% 64.5%,
+      transparent 65%
+    ),
+    repeating-linear-gradient(
+      180deg,
+      #32382f 0 0.9rem,
+      #272c24 0.9rem 1.8rem,
+      #3d4238 1.8rem 2.7rem
+    );
+  opacity: 0.9;
+}
+
+/* ---- Content sections over the shared canvas ---- */
+
+.section {
+  position: relative;
+  z-index: 2;
+  padding: 7rem clamp(1.25rem, 6vw, 5rem);
+  background: var(--ink);
+  padding-inline: max(clamp(1.25rem, 6vw, 5rem), calc((100% - 68rem) / 2));
+  scroll-margin-top: 4rem;
+}
+
+.sectionPanel {
+  position: relative;
+  z-index: 2;
+  background: var(--ink-2);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: 4rem;
+}
+
+.sectionInner {
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: 6rem clamp(1.25rem, 6vw, 5rem);
+}
+
+.sectionTitle {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  font-weight: 600;
+  margin: 0 0 1rem;
+  line-height: 1.08;
+}
+
+.sectionNote {
+  color: var(--bone-dim);
+  max-width: 42rem;
+  line-height: 1.65;
+  font-weight: 300;
+  margin: 0 0 3rem;
+}
+
+.cardGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1.5rem;
+}
+
+.card {
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--brass);
+  background: rgba(13, 16, 13, 0.55);
+  padding: 1.8rem 1.6rem;
+  scroll-margin-top: 4rem;
+}
+
+.card:nth-child(2) {
+  border-top-color: var(--sage);
+}
+
+.card:nth-child(3) {
+  border-top-color: var(--bone-dim);
+}
+
+.cardTag {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--brass-bright);
+  margin: 0 0 0.9rem;
+}
+
+.cardTitle {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  margin: 0 0 0.8rem;
+  font-weight: 600;
+}
+
+.cardBody {
+  color: var(--bone-dim);
+  line-height: 1.65;
+  font-weight: 300;
+  margin: 0;
+}
+
+.principleRow {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  gap: 1.5rem;
+  padding: 1.8rem 0;
+  border-top: 1px solid var(--line);
+  align-items: baseline;
+}
+
+.principleIndex {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.6rem;
+  color: var(--brass);
+}
+
+.principleTitle {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  margin: 0 0 0.6rem;
+  font-weight: 600;
+}
+
+.principleBody {
+  color: var(--bone-dim);
+  line-height: 1.65;
+  font-weight: 300;
+  margin: 0;
+  max-width: 44rem;
+}
+
+.contactBody {
+  color: var(--bone-dim);
+  line-height: 1.65;
+  font-weight: 300;
+  max-width: 42rem;
+  margin: 0 0 2rem;
+}
+
+.footer {
+  position: relative;
+  z-index: 2;
+  border-top: 1px solid var(--line);
+  padding: 2.5rem clamp(1.25rem, 6vw, 5rem) 3.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2.5rem;
+  justify-content: space-between;
+  background: rgba(13, 16, 13, 0.85);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--bone-dim);
+}
+
+@media (max-width: 560px) {
+  .principleRow {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    animation: none;
+  }
+}
+
+.motionChoice {
+  position: relative;
+  z-index: 1;
+  margin: 6rem 1rem 1rem;
+  padding: 1rem;
+  max-width: 38rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--bone);
+}
+
+.motionChoice p {
+  margin: 0 0 0.75rem;
+  line-height: 1.5;
+}
+
+.motionChoice button {
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--brass-bright);
+  background: var(--ink);
+  color: var(--bone);
+  font: inherit;
+  cursor: pointer;
+}
+
+.motionChoice button:focus-visible {
+  outline: 2px solid var(--brass-bright);
+  outline-offset: 3px;
+}
+
+.motionChoiceActive {
+  position: fixed;
+  z-index: 41;
+  right: 1rem;
+  bottom: 1rem;
+  max-width: calc(100vw - 2rem);
+  margin: 0;
+  padding: 0;
+}
+
+/* The sculpture occupies the right field; copy forms a separate editorial column. */
+.stageViewport .layer {
+  align-items: flex-start;
+  justify-content: center;
+  text-align: left;
+  width: 48%;
+  padding-left: clamp(2rem, 7vw, 8rem);
+}
+.stageViewport .heroTitle {
+  font-size: clamp(3.8rem, 7.3vw, 8rem);
+  line-height: 0.9;
+  letter-spacing: -0.055em;
+}
+.stageViewport .heroTitle em {
+  display: block;
+  font-weight: 400;
+}
+.stageViewport .lead {
+  margin-left: 0;
+  max-width: 27rem;
+}
+.stageViewport .hintRow {
+  align-items: flex-start;
+}
+.stageViewport .nodeLinkRow {
+  justify-content: flex-start;
+}
+@media (max-width: 760px) {
+  .stageViewport .layer {
+    width: 100%;
+    justify-content: flex-end;
+    padding: 5rem 1.5rem 4rem;
+    background: linear-gradient(0deg, rgba(13, 16, 13, 0.96), transparent 75%);
+  }
+  .stageViewport .heroTitle {
+    font-size: clamp(3rem, 13vw, 5rem);
+  }
+  .stageViewport .lead {
+    font-size: 0.9rem;
+    margin-top: 0.8rem;
+  }
+  .stageViewport .hintRow {
+    margin-top: 1rem;
+  }
+}
+/* SPECTRAL editorial composition */
+.progressBar {
+  background: var(--brass);
+}
+.stageViewport .layer {
+  width: 49%;
+  padding-left: clamp(2rem, 7vw, 8rem);
+}
+.stageViewport .heroTitle {
+  font-size: clamp(3.5rem, 6.6vw, 7rem);
+  line-height: 0.98;
+  letter-spacing: -0.065em;
+}
+.stageViewport .heroTitle em {
+  font-style: normal;
+  color: var(--bone);
+  font-weight: 400;
+}
+.eyebrow {
+  color: var(--bone-dim);
+  letter-spacing: 0.16em;
+}
+.pillLink,
+.nodeLink {
+  border-radius: 0;
+  border-color: var(--line);
+}
+.pillLink:hover,
+.nodeLink:hover,
+.nodeLink:focus-visible {
+  background: var(--brass);
+  color: #fff;
+}
+.fallbackArt {
+  border: 0;
+  background: #343b46;
+  clip-path: polygon(
+    7% 50%,
+    24% 8%,
+    69% 0,
+    94% 36%,
+    70% 24%,
+    34% 31%,
+    24% 62%,
+    46% 83%,
+    89% 63%,
+    76% 92%,
+    29% 100%
+  );
+}
+.cardGrid {
+  display: block;
+}
+.card {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) minmax(12rem, 1.3fr) 2fr;
+  gap: 2rem;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  padding: 2rem 0;
+}
+.cardTag,
+.cardTitle,
+.cardBody {
+  margin: 0;
+}
+.principleIndex {
+  font-style: normal;
+}
+.footer {
+  background: var(--ink);
+}
+@media (max-width: 760px) {
+  .stageViewport .layer {
+    width: 100%;
+    justify-content: flex-end;
+    padding: 5rem 1.5rem 3rem;
+    background: linear-gradient(
+      0deg,
+      #101216 0%,
+      rgba(16, 18, 22, 0.92) 32%,
+      transparent 80%
+    );
+  }
+  .stageViewport .heroTitle {
+    font-size: clamp(3rem, 12vw, 5rem);
+  }
+  .card {
+    grid-template-columns: 1fr;
+    gap: 0.8rem;
+  }
+}
