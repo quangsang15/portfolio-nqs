@@ -19,7 +19,7 @@ scripts/        Local startup for both workspaces
 art/            Original Blender source, editable scene, key art and clip
 ```
 
-One root lockfile pins both workspaces. ESLint, Prettier, TypeScript and Vitest are shared tools. Frontend and backend have independent build and test configurations. To work on one side, use commands such as `npm run build --workspace frontend` or `npm test --workspace backend`.
+One root lockfile pins both workspaces. ESLint, Prettier, TypeScript and Vitest are shared tools. Frontend and backend have independent build and test configurations. Tests live outside source in `frontend/tests/` and `backend/tests/`. To work on one side, use commands such as `npm run build --workspace frontend` or `npm test --workspace backend`.
 
 The root launcher binds the Node API to a free loopback port and gives only its port number to the Vite proxy. Open the **Local** URL, usually port 5173 or the next available port. The browser uses relative `/api/contact` URLs. Vite preserves the Host header. To run in separate terminals, use `npm run dev --workspace backend` (port 8787 by default) and `npm run dev --workspace frontend` (proxy target port 8787 by default). To change those defaults, match backend `PORT` to frontend tooling variable `PORTFOLIO_API_PORT`.
 

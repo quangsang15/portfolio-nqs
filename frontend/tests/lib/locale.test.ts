@@ -7,7 +7,7 @@ import {
   rootLocale,
   safeLocalStorage,
   type LocaleStorageLike,
-} from "./locale";
+} from "../../src/lib/locale";
 
 function memoryStorage(initial?: Record<string, string>): LocaleStorageLike {
   const data = new Map(Object.entries(initial ?? {}));

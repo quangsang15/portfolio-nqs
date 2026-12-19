@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import i18n, { isLocale, SUPPORTED_LOCALES } from "./i18n";
-import { journal, words } from "./iris/copy";
+import i18n, { isLocale, SUPPORTED_LOCALES } from "../src/i18n";
+import { journal, words } from "../src/iris/copy";
 
 describe("i18n", () => {
   it("accepts only the supported locales", () => {

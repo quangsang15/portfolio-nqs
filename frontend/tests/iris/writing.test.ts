@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { greeting, penMotion, writingDock } from "./writing";
-import { portraitJump, type Guide } from "./guide";
+import { greeting, penMotion, writingDock } from "../../src/iris/writing";
+import { portraitJump, type Guide } from "../../src/iris/guide";
 
 it("greets once on entering or returning to the rail, never on a timer", () => {
   for (const returning of [true, false]) {

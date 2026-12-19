@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { createContact } from "./contact.ts";
-import { memoryMailbox } from "./local.ts";
-import { resend, type Mailer } from "./mail.ts";
+import { createContact } from "../src/contact.ts";
+import { memoryMailbox } from "../src/local.ts";
+import { resend, type Mailer } from "../src/mail.ts";
 import { onRequest } from "../functions/api/contact.ts";
 
 const origin = "https://portfolio.example";

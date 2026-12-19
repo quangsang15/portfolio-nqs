@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { CanvasErrorBoundary } from "./CanvasErrorBoundary";
+import { CanvasErrorBoundary } from "../../src/components/CanvasErrorBoundary";
 
 /**
  * No DOM test environment is installed in this prototype, and React's legacy

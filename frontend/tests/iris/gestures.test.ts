@@ -6,8 +6,8 @@ import {
   compareAt,
   ripple,
   glassModes,
-} from "./gestures";
-import { chapters } from "./journey";
+} from "../../src/iris/gestures";
+import { chapters } from "../../src/iris/journey";
 it("maps each stage to a different interaction", () => {
   expect(new Set(glassModes).size).toBe(chapters.length);
   expect(bank("A15")).toBe("wave");

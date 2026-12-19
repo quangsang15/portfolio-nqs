@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { createRun, type RunState } from "./run";
-import { trail } from "./journey";
+import { createRun, type RunState } from "../../src/iris/run";
+import { trail } from "../../src/iris/journey";
 
 function clock() {
   const updates: RunState[] = [];

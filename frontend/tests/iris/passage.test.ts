@@ -6,7 +6,7 @@ import {
   Quaternion,
   Vector3,
 } from "three";
-import { createPassage, gallerySpot } from "./passage";
+import { createPassage, gallerySpot } from "../../src/iris/passage";
 
 function sample(figure: Mesh, camera: PerspectiveCamera) {
   const p = figure.position.clone().project(camera);

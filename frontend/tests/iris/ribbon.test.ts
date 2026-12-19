@@ -7,7 +7,7 @@ import {
   MeshBasicMaterial,
 } from "three";
 import { it, expect } from "vitest";
-import { prepareRibbon } from "./ribbon";
+import { prepareRibbon } from "../../src/iris/ribbon";
 
 it.each([true, false])(
   "unfurls the original grid in both directions, bank B %s",

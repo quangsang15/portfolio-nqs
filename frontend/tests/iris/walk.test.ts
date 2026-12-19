@@ -1,7 +1,13 @@
 import { expect, it } from "vitest";
-import { atRail, walkBetween, writerSpot, planted, walkDuration } from "./walk";
-import { portraitDock, type Guide } from "./guide";
-import { penMotion } from "./writing";
+import {
+  atRail,
+  walkBetween,
+  writerSpot,
+  planted,
+  walkDuration,
+} from "../../src/iris/walk";
+import { portraitDock, type Guide } from "../../src/iris/guide";
+import { penMotion } from "../../src/iris/writing";
 
 function route(height = 900) {
   const board = {

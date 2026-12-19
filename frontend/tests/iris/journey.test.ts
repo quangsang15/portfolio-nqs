@@ -12,8 +12,8 @@ import {
   peelOrder,
   readStop,
   rotate,
-} from "./journey";
-import { words, journal } from "./copy";
+} from "../../src/iris/journey";
+import { words, journal } from "../../src/iris/copy";
 
 it("round trips each side of every glass layer across locales", () => {
   chapters.forEach((chapter, depth) => {

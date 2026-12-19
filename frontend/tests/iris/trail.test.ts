@@ -1,7 +1,7 @@
 import { it, expect } from "vitest";
-import { makeTrail, trailPosition, trailIndex } from "./trail";
-import { readPage, readStop, trail } from "./journey";
-import { journal } from "./copy";
+import { makeTrail, trailPosition, trailIndex } from "../../src/iris/trail";
+import { readPage, readStop, trail } from "../../src/iris/journey";
+import { journal } from "../../src/iris/copy";
 
 it("indexes every milestone, including the two August entries, in both languages", () => {
   const slugs = trail.map((s) => s.slug);

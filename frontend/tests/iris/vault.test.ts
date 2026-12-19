@@ -7,9 +7,9 @@ import {
   Vector3,
 } from "three";
 import { expect, it } from "vitest";
-import { approach, unfold } from "./vault";
-import { prepareRibbon } from "./ribbon";
-import { liftPane, travel, unlock } from "./gestures";
+import { approach, unfold } from "../../src/iris/vault";
+import { prepareRibbon } from "../../src/iris/ribbon";
+import { liftPane, travel, unlock } from "../../src/iris/gestures";
 
 it("peels the leading edge first and returns exactly to rest on reversal", () => {
   for (let i = 0; i < 24; i++) {

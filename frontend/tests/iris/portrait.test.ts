@@ -1,5 +1,5 @@
 import { it, expect } from "vitest";
-import { portraitDock, portraitJump, type Guide } from "./guide";
+import { portraitDock, portraitJump, type Guide } from "../../src/iris/guide";
 
 it.each([
   [1366, 768, 848, 244, 437, 326],

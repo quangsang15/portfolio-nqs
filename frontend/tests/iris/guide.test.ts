@@ -1,5 +1,5 @@
 import { it, expect } from "vitest";
-import { cueAt, dock, jump } from "./guide";
+import { cueAt, dock, jump } from "../../src/iris/guide";
 
 function box(left: number, top: number, width: number, height: number) {
   return {

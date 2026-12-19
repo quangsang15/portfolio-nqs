@@ -11,9 +11,9 @@
     "preview": "vite preview",
     "build": "npm run typecheck && vite build",
     "test": "vitest run",
-    "lint": "eslint src vite.config.ts vitest.config.ts",
+    "lint": "eslint src tests vite.config.ts vitest.config.ts",
     "typecheck": "tsc --noEmit",
-    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"*.{json,ts,html}\""
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"tests/**/*.{ts,tsx}\" \"*.{json,ts,html}\""
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

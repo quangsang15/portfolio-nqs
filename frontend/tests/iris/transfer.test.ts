@@ -1,6 +1,6 @@
 import { it, expect } from "vitest";
-import { railTransfer } from "./transfer";
-import type { Guide } from "./guide";
+import { railTransfer } from "../../src/iris/transfer";
+import type { Guide } from "../../src/iris/guide";
 const rail: Guide = {
   x: 1004,
   y: 629,

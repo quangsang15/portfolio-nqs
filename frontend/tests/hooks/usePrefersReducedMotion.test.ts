@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   shouldUseFallback,
   subscribeToMotionPreference,
-} from "./usePrefersReducedMotion";
+} from "../../src/hooks/usePrefersReducedMotion";
 
 describe("motion choice", () => {
   it("defaults to fallback, allows opt-in, and returns to fallback on reset", () => {
