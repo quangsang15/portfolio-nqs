@@ -24,6 +24,9 @@ const copy = {
     ready: "Lời nhắn sẽ được chuyển đến email của Sáng.",
     email: "Email để Sáng trả lời (không bắt buộc)",
     send: "Gửi",
+    confirm: "Gửi lời nhắn này đến Sáng?",
+    confirmSend: "Xác nhận gửi",
+    cancel: "Huỷ",
     sending: "Đang gửi…",
     accepted: "Dịch vụ email đã nhận lời nhắn để chuyển đến Sáng.",
     failed:
@@ -53,6 +56,9 @@ const copy = {
     ready: "Your message will be forwarded to Sáng by email.",
     email: "Email for a reply (optional)",
     send: "Send",
+    confirm: "Send this message to Sáng?",
+    confirmSend: "Confirm send",
+    cancel: "Cancel",
     sending: "Sending…",
     accepted:
       "The email service has accepted your message for delivery to Sáng.",
@@ -81,6 +87,8 @@ export function Contact({ locale, message, active, url, form }: ContactProps) {
   const { draft, email, status, enabled, sending, complete, mode } = form;
   const input = useRef<HTMLTextAreaElement>(null);
   const [feedback, setFeedback] = useState<"copied" | "select" | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const confirmWebsite = useRef("");
   const pane = useRef<HTMLDivElement>(null);
   const snapshot = useRef<{
     message: boolean;
@@ -176,9 +184,11 @@ export function Contact({ locale, message, active, url, form }: ContactProps) {
             onSubmit={(event) => {
               event.preventDefault();
               setFeedback(null);
-              void form.send(
-                String(new FormData(event.currentTarget).get("website") ?? ""),
+              if (!enabled || sending || complete || !draft.trim()) return;
+              confirmWebsite.current = String(
+                new FormData(event.currentTarget).get("website") ?? "",
               );
+              setConfirming(true);
             }}
           >
             <label htmlFor="message-draft">{t.label}</label>
@@ -203,6 +213,7 @@ export function Contact({ locale, message, active, url, form }: ContactProps) {
               onChange={(e) => {
                 form.editDraft(e.target.value);
                 setFeedback(null);
+                setConfirming(false);
               }}
             />
             {enabled && (
@@ -224,6 +235,7 @@ export function Contact({ locale, message, active, url, form }: ContactProps) {
                   onChange={(e) => {
                     form.editEmail(e.target.value);
                     setFeedback(null);
+                    setConfirming(false);
                   }}
                 />
               </>
@@ -233,7 +245,9 @@ export function Contact({ locale, message, active, url, form }: ContactProps) {
               <button
                 className={css.action}
                 type="submit"
-                disabled={!enabled || sending || complete || !draft.trim()}
+                disabled={
+                  !enabled || sending || complete || !draft.trim() || confirming
+                }
               >
                 {sending ? t.sending : t.send}
               </button>
@@ -246,6 +260,36 @@ export function Contact({ locale, message, active, url, form }: ContactProps) {
                 {t.copy}
               </button>
             </div>
+            {confirming && (
+              <div className={css.confirm} role="group" aria-label={t.confirm}>
+                <p>{t.confirm}</p>
+                <div className={css.buttons}>
+                  <button
+                    className={css.action}
+                    type="button"
+                    autoFocus
+                    disabled={sending}
+                    onClick={() => {
+                      setConfirming(false);
+                      input.current?.focus();
+                    }}
+                  >
+                    {t.cancel}
+                  </button>
+                  <button
+                    className={`${css.action} ${css.confirmSend}`}
+                    type="button"
+                    disabled={sending}
+                    onClick={() => {
+                      setConfirming(false);
+                      void form.send(confirmWebsite.current);
+                    }}
+                  >
+                    {t.confirmSend}
+                  </button>
+                </div>
+              </div>
+            )}
             <div id="message-status" role="status" aria-live="polite">
               {status && (
                 <span className={sending ? css.sr : undefined}>

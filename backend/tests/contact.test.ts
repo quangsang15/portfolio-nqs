@@ -116,22 +116,24 @@ describe("portfolio contact", () => {
     expect(messages).toHaveLength(5);
   });
   it("reads configurable server-side limits and falls back on invalid values", async () => {
-    expect(contactLimits({})).toEqual({ sends: 3, attempts: 12 });
+    expect(contactLimits({})).toEqual({ sends: 3, attempts: 12, total: 30 });
     expect(
       contactLimits({
         CONTACT_MAX_SENDS_PER_MINUTE: "5",
         CONTACT_MAX_ATTEMPTS_PER_MINUTE: "20",
+        CONTACT_MAX_TOTAL_SENDS_PER_MINUTE: "40",
       }),
-    ).toEqual({ sends: 5, attempts: 20 });
+    ).toEqual({ sends: 5, attempts: 20, total: 40 });
     expect(
       contactLimits({
         CONTACT_MAX_SENDS_PER_MINUTE: "0",
         CONTACT_MAX_ATTEMPTS_PER_MINUTE: "nope",
+        CONTACT_MAX_TOTAL_SENDS_PER_MINUTE: "-1",
       }),
-    ).toEqual({ sends: 3, attempts: 12 });
+    ).toEqual({ sends: 3, attempts: 12, total: 30 });
     const handle = createContact(() => 0);
     const { mailer, messages } = memoryMailbox();
-    const limits = { sends: 1, attempts: 12 };
+    const limits = { sends: 1, attempts: 12, total: 30 };
     expect(
       (await handle(post({ message: "first" }), "custom", mailer, limits))
         .status,
@@ -141,6 +143,18 @@ describe("portfolio contact", () => {
         .status,
     ).toBe(429);
     expect(messages).toHaveLength(1);
+    const capped = { sends: 5, attempts: 12, total: 1 };
+    const cappedHandle = createContact(() => 0);
+    const other = memoryMailbox();
+    expect(
+      (await cappedHandle(post({ message: "one" }), "a", other.mailer, capped))
+        .status,
+    ).toBe(202);
+    expect(
+      (await cappedHandle(post({ message: "two" }), "b", other.mailer, capped))
+        .status,
+    ).toBe(429);
+    expect(other.messages).toHaveLength(1);
   });
   it("deduplicates simultaneous clicks and completed retries", async () => {
     let finish!: () => void;

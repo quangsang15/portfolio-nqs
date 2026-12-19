@@ -127,6 +127,22 @@
 .buttons button[type="submit"]:enabled:hover {
   background: #efffba;
 }
+.confirm {
+  margin-top: 1em;
+  padding-top: 0.8em;
+  border-top: 1px solid #b3cde533;
+}
+.confirm p {
+  margin-top: 0;
+  font-weight: 520;
+}
+.confirm .confirmSend:enabled {
+  background: var(--acid);
+  color: #101620;
+}
+.confirm .confirmSend:enabled:hover {
+  background: #efffba;
+}
 .pane textarea::placeholder {
   color: var(--muted);
 }

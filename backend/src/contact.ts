@@ -3,12 +3,17 @@ import type { Mailer } from "./mail.ts";
 
 const byteLimit = 12 * 1024;
 const minute = 60_000;
-export type ContactLimits = { sends: number; attempts: number };
+export type ContactLimits = {
+  sends: number;
+  attempts: number;
+  total: number;
+};
 export type ContactEnv = {
   CONTACT_MAX_SENDS_PER_MINUTE?: string;
   CONTACT_MAX_ATTEMPTS_PER_MINUTE?: string;
+  CONTACT_MAX_TOTAL_SENDS_PER_MINUTE?: string;
 };
-const defaults: ContactLimits = { sends: 3, attempts: 12 };
+const defaults: ContactLimits = { sends: 3, attempts: 12, total: 30 };
 
 function positive(value: string | undefined, fallback: number) {
   const parsed = Number(value);
@@ -21,6 +26,7 @@ export function contactLimits(env: ContactEnv): ContactLimits {
   return {
     sends: positive(env.CONTACT_MAX_SENDS_PER_MINUTE, defaults.sends),
     attempts: positive(env.CONTACT_MAX_ATTEMPTS_PER_MINUTE, defaults.attempts),
+    total: positive(env.CONTACT_MAX_TOTAL_SENDS_PER_MINUTE, defaults.total),
   };
 }
 
@@ -81,6 +87,7 @@ export function createContact(now = Date.now) {
   >();
   const recent = new Map<string, number>();
   const pending = new Set<string>();
+  let global = { count: 0, until: 0 };
 
   return async function contact(
     request: Request,
@@ -109,6 +116,7 @@ export function createContact(now = Date.now) {
 
     const ip = await digest(client);
     const time = now();
+    if (time >= global.until) global = { count: 0, until: time + minute };
     for (const [key, entry] of callers)
       if (entry.until <= time) callers.delete(key);
     for (const [key, expiry] of recent) if (expiry <= time) recent.delete(key);
@@ -133,9 +141,15 @@ export function createContact(now = Date.now) {
       ));
     if (recent.has(key)) return json(202, "accepted");
     if (pending.has(key)) return json(409, "busy");
-    if (caller.sends >= limits.sends || pending.size >= 8 || recent.size >= 240)
+    if (
+      caller.sends >= limits.sends ||
+      global.count >= limits.total ||
+      pending.size >= 8 ||
+      recent.size >= 240
+    )
       return json(429, "limited");
     caller.sends++;
+    global.count++;
     pending.add(key);
     try {
       const result = await mailer.send(note, key);
