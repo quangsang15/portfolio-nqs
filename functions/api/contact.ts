@@ -2,8 +2,8 @@ import {
   contactLimits,
   createContact,
   type ContactEnv,
-} from "../../src/contact.ts";
-import { resend, type MailEnv } from "../../src/mail.ts";
+} from "../../backend/src/contact.ts";
+import { resend, type MailEnv } from "../../backend/src/mail.ts";
 
 const handle = createContact();
 

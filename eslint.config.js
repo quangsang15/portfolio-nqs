@@ -14,7 +14,12 @@ export default tseslint.config(
     },
   },
   {
-    files: ["backend/**/*.{ts,mjs}", "scripts/*.mjs", "frontend/*.ts"],
+    files: [
+      "backend/**/*.{ts,mjs}",
+      "functions/**/*.{ts,mjs}",
+      "scripts/*.mjs",
+      "frontend/*.ts",
+    ],
     languageOptions: { globals: globals.node },
   },
 );

@@ -6,6 +6,6 @@
     "rootDir": ".",
     "outDir": "dist"
   },
-  "include": ["src", "functions"],
+  "include": ["src"],
   "exclude": ["tests"]
 }

@@ -18,9 +18,9 @@
     "preview": "node scripts/dev.mjs preview",
     "build": "npm run build --workspaces",
     "test": "npm run test --workspaces",
-    "lint": "eslint scripts && npm run lint --workspaces",
+    "lint": "eslint scripts functions && npm run lint --workspaces",
     "typecheck": "npm run typecheck --workspaces",
-    "format:check": "prettier --check \"scripts/*.mjs\" \"package.json\" \"eslint.config.js\" && npm run format:check --workspaces"
+    "format:check": "prettier --check \"scripts/*.mjs\" \"functions/**/*.ts\" \"package.json\" \"eslint.config.js\" && npm run format:check --workspaces"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

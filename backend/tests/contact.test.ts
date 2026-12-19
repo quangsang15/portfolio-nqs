@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { contactLimits, createContact } from "../src/contact.ts";
 import { memoryMailbox } from "../src/local.ts";
 import { resend, type Mailer } from "../src/mail.ts";
-import { onRequest } from "../functions/api/contact.ts";
+import { onRequest } from "../../functions/api/contact.ts";
 
 const origin = "https://portfolio.example";
 const url = origin + "/api/contact";

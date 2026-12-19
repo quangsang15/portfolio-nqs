@@ -11,8 +11,8 @@
     "start": "node dist/src/http.mjs --production",
     "build": "npm run typecheck && tsc -p tsconfig.build.json",
     "test": "vitest run && node --test tests/http.test.mjs",
-    "lint": "eslint src tests functions vitest.config.ts",
+    "lint": "eslint src tests vitest.config.ts",
     "typecheck": "tsc --noEmit && node --check src/http.mjs",
-    "format:check": "prettier --check \"{src,tests,functions}/**/*.{ts,mjs}\" \"*.{json,ts}\""
+    "format:check": "prettier --check \"{src,tests}/**/*.{ts,mjs}\" \"*.{json,ts}\""
   }
 }

@@ -13,8 +13,9 @@ Node.js 24 + npm · Run commands from the repository root.
 ## Workspaces
 
 ```text
-frontend/       React, Vite, index.html, public assets and UI tests
-backend/        Contact API, validation, mail adapters, API tests, Pages function
+frontend/       React, Vite, index.html and public assets
+backend/        Contact API, validation, mail adapters and API tests
+functions/      Cloudflare Pages Function entry point for /api/contact
 scripts/        Local startup for both workspaces
 art/            Original Blender source, editable scene, key art and clip
 ```
@@ -39,7 +40,7 @@ The root launcher binds the Node API to a free loopback port and gives only its 
 - **Local testing** — Use the root command above with sample text only. The test mailbox has no read endpoint. Neither dev nor preview can deliver real mail. Run `npm test` for simulated provider acknowledgements, failures and repeated requests.
 - **Production** — `npm run build` creates `frontend/dist` and `backend/dist`. Serve only `frontend/dist` as static files. Route `/vi` and `/en` to `index.html`. Forward `/api/contact` on the same HTTPS origin to the Node listener before any SPA fallback. Never serve the repository root or backend as static content.
 - **Node** — Run `npm run start --workspace backend` with backend-only runtime variables. Set `PUBLIC_ORIGIN` to the canonical HTTPS origin without a trailing slash. The API binds to `127.0.0.1` on `PORT` (default 8787). Configure one trusted reverse proxy on the same host to preserve the browser Origin and replace `X-Real-IP` with the actual client IP. Without it, requests share the loopback rate limit.
-- **Pages Functions** — As an alternative, use `backend/functions/api/contact.ts` as the server entry point under `/api/contact`. Configure the host to use the backend's functions directory and the frontend build as static assets. The handler uses the platform's client IP header.
+- **Pages Functions** — Deploy from the repository root with build command `npm run build` and build output directory `frontend/dist`. The root-level `functions/api/contact.ts` is picked up automatically as the `/api/contact` Function; `frontend/public/_routes.json` limits Function invocation to `/api/*`, and Pages' default SPA fallback serves `index.html` for `/vi` and `/en`. Add `CONTACT_MODE=resend`, `CONTACT_FROM`, `CONTACT_TO` and `RESEND_API_KEY` as encrypted Variables and Secrets in the Pages project (never in the repository, or in build-time variables). The handler uses the platform's client IP header.
 - **Khi được duyệt** — Xem các tên biến trong [backend/.env.example](backend/.env.example). Chỉ đặt giá trị thật trong môi trường chạy backend. `CONTACT_TO` là hộp thư nhận đã xác nhận, `CONTACT_FROM` là địa chỉ gửi thuộc tên miền đã xác minh, `RESEND_API_KEY` là khóa chỉ có quyền gửi. Bật bằng `CONTACT_MODE=resend`, tắt bằng `CONTACT_MODE=disabled`. Không đặt bí mật trong thư mục frontend, biến `VITE_*`, tệp mẫu hay Git.
 - **Delivery** — GET returns availability only (`ready` or `disabled`) and never names the delivery provider. POST accepts up to 2,000 characters and an optional plain reply address; success returns `accepted`. A successful response means [Resend accepted the email](https://resend.com/docs/api-reference/emails/send-email). Inbox delivery is not guaranteed. Identical retries reuse a [provider idempotency key](https://resend.com/docs/dashboard/emails/idempotency-keys) for its 24-hour window. This can also suppress intentionally repeated identical messages. Per-process limits default to 3 sends and 12 attempts per minute per client and can be set with backend-only variables `CONTACT_MAX_SENDS_PER_MINUTE` and `CONTACT_MAX_ATTEMPTS_PER_MINUTE`; they reset on restart and do not span replicas. Before public launch, set an edge rate limit for POST requests and disable request-body logging.
 

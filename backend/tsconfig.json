@@ -17,5 +17,5 @@
     "types": ["vitest/globals"],
     "allowJs": true
   },
-  "include": ["src", "tests", "functions", "vitest.config.ts"]
+  "include": ["src", "tests", "../functions", "vitest.config.ts"]
 }
