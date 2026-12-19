@@ -2,7 +2,7 @@ import { createServer } from "node:http";
 import { isIP } from "node:net";
 import { once } from "node:events";
 import { pathToFileURL } from "node:url";
-import { createContact } from "./contact.ts";
+import { contactLimits, createContact } from "./contact.ts";
 import { memoryMailbox } from "./local.ts";
 import { resend } from "./mail.ts";
 
@@ -31,6 +31,7 @@ export async function startApi({
     );
   }
   const handle = createContact();
+  const limits = contactLimits(process.env);
   const server = createServer(
     { requestTimeout: 15000, headersTimeout: 10000 },
     async (req, res) => {
@@ -50,7 +51,6 @@ export async function startApi({
           "content-type",
           "origin",
           "sec-fetch-site",
-          "x-contact-mode",
         ]) {
           const value = req.headers[key];
           if (typeof value === "string") headers.set(key, value);
@@ -69,7 +69,7 @@ export async function startApi({
           production && typeof ip === "string" && isIP(ip)
             ? ip
             : (req.socket.remoteAddress ?? "local");
-        const response = await handle(request, client, mailer);
+        const response = await handle(request, client, mailer, limits);
         res.writeHead(response.status, Object.fromEntries(response.headers));
         res.end(await response.text());
       } catch {

@@ -3,6 +3,27 @@ import type { Mailer } from "./mail.ts";
 
 const byteLimit = 12 * 1024;
 const minute = 60_000;
+export type ContactLimits = { sends: number; attempts: number };
+export type ContactEnv = {
+  CONTACT_MAX_SENDS_PER_MINUTE?: string;
+  CONTACT_MAX_ATTEMPTS_PER_MINUTE?: string;
+};
+const defaults: ContactLimits = { sends: 3, attempts: 12 };
+
+function positive(value: string | undefined, fallback: number) {
+  const parsed = Number(value);
+  return Number.isInteger(parsed) && parsed > 0 && parsed <= 1000
+    ? parsed
+    : fallback;
+}
+
+export function contactLimits(env: ContactEnv): ContactLimits {
+  return {
+    sends: positive(env.CONTACT_MAX_SENDS_PER_MINUTE, defaults.sends),
+    attempts: positive(env.CONTACT_MAX_ATTEMPTS_PER_MINUTE, defaults.attempts),
+  };
+}
+
 function json(status: number, result: string) {
   return Response.json(
     { status: result },
@@ -65,11 +86,13 @@ export function createContact(now = Date.now) {
     request: Request,
     client: string,
     mailer: Mailer | null,
+    limits: ContactLimits = defaults,
   ) {
-    if (request.method === "GET") return json(200, mailer?.mode ?? "disabled");
+    // Never disclose the delivery provider or whether this is a local mock.
+    if (request.method === "GET")
+      return json(200, mailer ? "ready" : "disabled");
     if (request.method !== "POST") return json(405, "method");
-    if (!mailer || request.headers.get("x-contact-mode") !== mailer.mode)
-      return json(503, "disabled");
+    if (!mailer) return json(503, "disabled");
     const origin = new URL(request.url).origin;
     const site = request.headers.get("sec-fetch-site");
     if (
@@ -96,7 +119,7 @@ export function createContact(now = Date.now) {
       until: time + minute,
     };
     callers.set(ip, caller);
-    if (++caller.attempts > 12) return json(429, "limited");
+    if (++caller.attempts > limits.attempts) return json(429, "limited");
 
     const note = await readNote(request);
     if (note === "large") return json(413, "invalid");
@@ -108,10 +131,9 @@ export function createContact(now = Date.now) {
       (await digest(
         JSON.stringify([mailer.mode, note.email || ip, note.message]),
       ));
-    const success = mailer.mode === "mock" ? "mocked" : "accepted";
-    if (recent.has(key)) return json(202, success);
+    if (recent.has(key)) return json(202, "accepted");
     if (pending.has(key)) return json(409, "busy");
-    if (caller.sends >= 3 || pending.size >= 8 || recent.size >= 240)
+    if (caller.sends >= limits.sends || pending.size >= 8 || recent.size >= 240)
       return json(429, "limited");
     caller.sends++;
     pending.add(key);
@@ -120,7 +142,7 @@ export function createContact(now = Date.now) {
       if (result === "limited") return json(429, "limited");
       if (result !== "accepted") return json(502, "failed");
       recent.set(key, now() + 5 * minute);
-      return json(202, success);
+      return json(202, "accepted");
     } catch {
       return json(502, "failed");
     } finally {

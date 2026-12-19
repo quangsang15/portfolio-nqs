@@ -21,14 +21,11 @@ const copy = {
     checking: "Đang kiểm tra kênh nhận thư…",
     disabled:
       "Gửi email chưa được bật. Bạn có thể sao chép bản nháp trước khi tải lại trang.",
-    mock: "Chế độ thử chỉ lưu lời nhắn tạm thời trong bộ nhớ. Không gửi email thật.",
-    live: "Lời nhắn sẽ được chuyển đến email của Sáng.",
+    ready: "Lời nhắn sẽ được chuyển đến email của Sáng.",
     email: "Email để Sáng trả lời (không bắt buộc)",
     send: "Gửi",
-    test: "Gửi thử",
     sending: "Đang gửi…",
     accepted: "Dịch vụ email đã nhận lời nhắn để chuyển đến Sáng.",
-    mocked: "Đã nhận bản thử trong bộ nhớ. Không có email nào được gửi.",
     failed:
       "Chưa xác nhận được việc gửi. Bản nháp vẫn còn, bạn có thể thử lại.",
     busy: "Lời nhắn đang được xử lý. Vui lòng đợi một chút.",
@@ -53,15 +50,12 @@ const copy = {
     checking: "Checking email availability…",
     disabled:
       "Email is off. You can copy your draft before reloading the page.",
-    mock: "Test mode keeps messages temporarily in memory. No email will be sent.",
-    live: "Your message will be forwarded to Sáng by email.",
+    ready: "Your message will be forwarded to Sáng by email.",
     email: "Email for a reply (optional)",
     send: "Send",
-    test: "Test send",
     sending: "Sending…",
     accepted:
       "The email service has accepted your message for delivery to Sáng.",
-    mocked: "Test received in memory. No email was sent.",
     failed:
       "We couldn’t confirm delivery. Your draft is here for you to try again.",
     busy: "This message is already being processed. Please wait a moment.",
@@ -241,7 +235,7 @@ export function Contact({ locale, message, active, url, form }: ContactProps) {
                 type="submit"
                 disabled={!enabled || sending || complete || !draft.trim()}
               >
-                {sending ? t.sending : mode === "mock" ? t.test : t.send}
+                {sending ? t.sending : t.send}
               </button>
               <button
                 className={css.action}

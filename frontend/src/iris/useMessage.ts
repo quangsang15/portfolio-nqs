@@ -2,13 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { isMailbox, messageLimit } from "../lib/message";
 
 const endpoint = "/api/contact";
-type Mode = "checking" | "disabled" | "mock" | "live";
+type Mode = "checking" | "disabled" | "ready";
 type Status =
   | "invalidEmail"
   | "invalid"
   | "sending"
   | "accepted"
-  | "mocked"
   | "limited"
   | "failed"
   | "busy";
@@ -40,7 +39,7 @@ export function useMessage(active: boolean) {
         });
         const value = res.ok && (await res.json()).status;
         if (!controller.signal.aborted)
-          setMode(value === "live" || value === "mock" ? value : "disabled");
+          setMode(value === "ready" ? "ready" : "disabled");
       } catch {
         if (!controller.signal.aborted) setMode("disabled");
       }
@@ -49,9 +48,9 @@ export function useMessage(active: boolean) {
     return () => controller.abort();
   }, [active]);
 
-  const enabled = mode === "live" || mode === "mock";
+  const enabled = mode === "ready";
   const sending = status === "sending";
-  const complete = status === "accepted" || status === "mocked";
+  const complete = status === "accepted";
 
   async function send(website: string) {
     if (!enabled || complete || pending.current) return;
@@ -66,7 +65,7 @@ export function useMessage(active: boolean) {
       const response = await fetch(endpoint, {
         ...options,
         method: "POST",
-        headers: { "Content-Type": "application/json", "X-Contact-Mode": mode },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values),
         signal: AbortSignal.timeout(12000),
       });
@@ -78,11 +77,7 @@ export function useMessage(active: boolean) {
       else if (response.status === 409) setStatus("busy");
       else if (response.status === 400 || response.status === 413)
         setStatus("invalid");
-      else if (
-        response.status === 202 &&
-        code === (mode === "live" ? "accepted" : "mocked")
-      )
-        setStatus(code);
+      else if (response.status === 202 && code === "accepted") setStatus(code);
       else setStatus("failed");
     } catch {
       setStatus("failed");

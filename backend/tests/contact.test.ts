@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createContact } from "../src/contact.ts";
+import { contactLimits, createContact } from "../src/contact.ts";
 import { memoryMailbox } from "../src/local.ts";
 import { resend, type Mailer } from "../src/mail.ts";
 import { onRequest } from "../functions/api/contact.ts";
@@ -13,17 +13,12 @@ const config = {
   CONTACT_TO: "to@example.org",
   RESEND_API_KEY: "dummy",
 };
-function post(
-  data: unknown,
-  mode = "mock",
-  headers: Record<string, string> = {},
-) {
+function post(data: unknown, headers: Record<string, string> = {}) {
   return new Request(url, {
     method: "POST",
     headers: {
       origin,
       "content-type": "application/json",
-      "x-contact-mode": mode,
       ...headers,
     },
     body: typeof data === "string" ? data : JSON.stringify(data),
@@ -41,26 +36,21 @@ describe("portfolio contact", () => {
     ]) {
       const result = await onRequest({ request: new Request(url), env });
       expect(await result.json()).toEqual({ status: "disabled" });
-      expect(
-        (await onRequest({ request: post(note, "live"), env })).status,
-      ).toBe(503);
+      expect((await onRequest({ request: post(note), env })).status).toBe(503);
     }
   });
-  it("requires same-origin JSON and the same mode the visitor saw", async () => {
+  it("requires same-origin JSON and does not depend on a client mode header", async () => {
     const { mailer, messages } = memoryMailbox();
     const handle = createContact();
     const run = (req: Request) => handle(req, "test", mailer);
-    expect((await run(post(note, "live"))).status).toBe(503);
     expect(
-      (await run(post(note, "mock", { origin: "https://elsewhere.example" })))
-        .status,
+      (await run(post(note, { origin: "https://elsewhere.example" }))).status,
     ).toBe(403);
     expect(
-      (await run(post(note, "mock", { "sec-fetch-site": "cross-site" })))
-        .status,
+      (await run(post(note, { "sec-fetch-site": "cross-site" }))).status,
     ).toBe(403);
     expect(
-      (await run(post(note, "mock", { "content-type": "text/plain" }))).status,
+      (await run(post(note, { "content-type": "text/plain" }))).status,
     ).toBe(415);
     expect((await run(new Request(url, { method: "PUT" }))).status).toBe(405);
     expect(messages).toHaveLength(0);
@@ -88,27 +78,23 @@ describe("portfolio contact", () => {
       (await run(post({ message: "á".repeat(7000) }), "large", mailer)).status,
     ).toBe(413);
     expect(
-      (
-        await run(
-          post(note, "mock", { "content-length": "20000" }),
-          "large",
-          mailer,
-        )
-      ).status,
+      (await run(post(note, { "content-length": "20000" }), "large", mailer))
+        .status,
     ).toBe(413);
     expect(messages).toHaveLength(0);
   });
-  it("records mock messages only in memory and never returns their contents", async () => {
+  it("records local mock messages only in memory and exposes only ready or disabled", async () => {
     const { mailer, messages } = memoryMailbox();
     const handle = createContact();
     const response = await handle(post(note), "test", mailer);
     expect(response.status).toBe(202);
     expect(response.headers.get("cache-control")).toBe("no-store");
-    expect(await response.json()).toEqual({ status: "mocked" });
+    expect(await response.json()).toEqual({ status: "accepted" });
     expect(messages).toEqual([note]);
-    expect(
-      await (await handle(new Request(url), "test", mailer)).json(),
-    ).toEqual({ status: "mock" });
+    const probe = new Request(url);
+    const availability = await (await handle(probe, "test", mailer)).text();
+    expect(JSON.parse(availability)).toEqual({ status: "ready" });
+    expect(availability).not.toMatch(/mock|live|resend/i);
   });
   it("limits bursts per client, ignores forwarded client headers and recovers", async () => {
     let time = 0;
@@ -116,7 +102,7 @@ describe("portfolio contact", () => {
     const { mailer, messages } = memoryMailbox();
     const send = (i: number, ip = "test") =>
       handle(
-        post({ message: String(i) }, "mock", { "x-forwarded-for": String(i) }),
+        post({ message: String(i) }, { "x-forwarded-for": String(i) }),
         ip,
         mailer,
       );
@@ -128,6 +114,33 @@ describe("portfolio contact", () => {
     time += 60001;
     expect((await send(5)).status).toBe(202);
     expect(messages).toHaveLength(5);
+  });
+  it("reads configurable server-side limits and falls back on invalid values", async () => {
+    expect(contactLimits({})).toEqual({ sends: 3, attempts: 12 });
+    expect(
+      contactLimits({
+        CONTACT_MAX_SENDS_PER_MINUTE: "5",
+        CONTACT_MAX_ATTEMPTS_PER_MINUTE: "20",
+      }),
+    ).toEqual({ sends: 5, attempts: 20 });
+    expect(
+      contactLimits({
+        CONTACT_MAX_SENDS_PER_MINUTE: "0",
+        CONTACT_MAX_ATTEMPTS_PER_MINUTE: "nope",
+      }),
+    ).toEqual({ sends: 3, attempts: 12 });
+    const handle = createContact(() => 0);
+    const { mailer, messages } = memoryMailbox();
+    const limits = { sends: 1, attempts: 12 };
+    expect(
+      (await handle(post({ message: "first" }), "custom", mailer, limits))
+        .status,
+    ).toBe(202);
+    expect(
+      (await handle(post({ message: "second" }), "custom", mailer, limits))
+        .status,
+    ).toBe(429);
+    expect(messages).toHaveLength(1);
   });
   it("deduplicates simultaneous clicks and completed retries", async () => {
     let finish!: () => void;
@@ -157,8 +170,8 @@ describe("portfolio contact", () => {
     const handle = createContact();
     expect(
       await (await handle(new Request(url), "test", adapter)).json(),
-    ).toEqual({ status: "live" });
-    const result = await handle(post(note, "live"), "test", adapter);
+    ).toEqual({ status: "ready" });
+    const result = await handle(post(note), "test", adapter);
     expect(await result.json()).toEqual({ status: "accepted" });
     const [target, init] = deliver.mock.calls[0];
     expect(target).toBe("https://api.resend.com/emails");
@@ -173,7 +186,7 @@ describe("portfolio contact", () => {
       subject: "Lời nhắn từ portfolio",
       reply_to: note.email,
     });
-    await handle(post({ message: "<b>Hello</b>" }, "live"), "test", adapter);
+    await handle(post({ message: "<b>Hello</b>" }), "test", adapter);
     expect(
       JSON.parse(String(deliver.mock.calls[1][1]?.body)),
     ).not.toHaveProperty("reply_to");
@@ -185,8 +198,7 @@ describe("portfolio contact", () => {
       .mockResolvedValueOnce(Response.json({}))
       .mockResolvedValueOnce(Response.json({ id: "mock-id" }));
     const handle = createContact();
-    const send = () =>
-      handle(post(note, "live"), "test", resend(config, deliver));
+    const send = () => handle(post(note), "test", resend(config, deliver));
     for (const expected of [502, 502, 202]) {
       const result = await send();
       expect(result.status).toBe(expected);
@@ -205,7 +217,7 @@ describe("portfolio contact", () => {
       const adapter = resend(config, async () =>
         Response.json({ message: config.CONTACT_TO }, { status }),
       );
-      const res = await createContact()(post(note, "live"), "test", adapter);
+      const res = await createContact()(post(note), "test", adapter);
       expect(res.status).toBe(status === 429 ? 429 : 502);
       expect(await res.text()).not.toContain(config.CONTACT_TO);
     }
@@ -220,7 +232,6 @@ it("exercises the production entry point without leaving the process", async () 
   try {
     const request = post(
       { message: "Test for the Pages entry point" },
-      "live",
       { "CF-Connecting-IP": "192.0.2.18" },
     );
     const response = await onRequest({ request, env: config });

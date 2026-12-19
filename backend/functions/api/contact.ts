@@ -1,4 +1,8 @@
-import { createContact } from "../../src/contact.ts";
+import {
+  contactLimits,
+  createContact,
+  type ContactEnv,
+} from "../../src/contact.ts";
 import { resend, type MailEnv } from "../../src/mail.ts";
 
 const handle = createContact();
@@ -9,11 +13,12 @@ export function onRequest({
   env,
 }: {
   request: Request;
-  env: MailEnv;
+  env: MailEnv & ContactEnv;
 }) {
   return handle(
     request,
     request.headers.get("CF-Connecting-IP") || "unknown",
     resend(env),
+    contactLimits(env),
   );
 }
