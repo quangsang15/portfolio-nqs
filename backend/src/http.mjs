@@ -12,13 +12,20 @@ export async function startApi({
   port = 8787,
   mock = false,
   production = false,
+  live = false,
 } = {}) {
-  if (production && mock) throw new Error("Mock delivery is local only");
-  const mailer = production
-    ? resend(process.env)
-    : mock
-      ? memoryMailbox().mailer
-      : null;
+  if ((production || live) && mock)
+    throw new Error("Mock delivery is local only");
+  const mailer =
+    production || live
+      ? resend(process.env)
+      : mock
+        ? memoryMailbox().mailer
+        : null;
+  if (live && !mailer)
+    throw new Error(
+      "Live delivery needs CONTACT_FROM, CONTACT_TO and RESEND_API_KEY",
+    );
   const publicOrigin = production ? process.env.PUBLIC_ORIGIN : undefined;
   if (
     production &&
@@ -91,10 +98,17 @@ if (
   import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
   const production = process.argv.includes("--production");
+  const live = process.argv.includes("--live");
   const api = await startApi({
     production,
+    live,
     mock: process.argv.includes("--mock"),
     port: Number(process.env.PORT || 8787),
   });
-  console.log("Contact API on http://127.0.0.1:" + api.address().port);
+  console.log(
+    "Contact API (" +
+      (production || live ? "live" : "disabled") +
+      ") on http://127.0.0.1:" +
+      api.address().port,
+  );
 }
