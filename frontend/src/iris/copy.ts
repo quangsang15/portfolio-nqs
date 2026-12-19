@@ -25,7 +25,8 @@ export const words = {
     again: "Select the glass to restart",
     focus: "Open Iris",
     pull: "Drag sideways or tap the glass",
-    choose: "Pick a side of the glass",
+    release: "Release to enter",
+    choose: "Lift or tap a pane",
     trace: "Join the ends to see how Iris works",
     hold: "Select a point or hold the glass to inspect",
     scrub: "Drag along the ribbon to select a stage",
@@ -33,7 +34,7 @@ export const words = {
     compare: "Slide across the glass to compare",
     surface: "The problem",
     system: "Ease of use",
-    glide: "Drag along the ribbon to pick a period",
+    glide: "Drag along the ribbon to pick a milestone",
     turn: "Tap the glass to change the view",
     compose: "Tap the glass to write a message",
     signal: "Grid",
@@ -67,7 +68,8 @@ export const words = {
     again: "Chạm kính để về đầu",
     focus: "Mở Iris",
     pull: "Kéo ngang hoặc chạm vào kính",
-    choose: "Chọn một phía của kính",
+    release: "Thả tay để mở",
+    choose: "Vuốt lên hoặc chạm một bên kính",
     trace: "Nối hai đầu để xem cấu trúc Iris",
     hold: "Chọn một điểm hoặc giữ kính để soi",
     scrub: "Kéo dọc dải kính để chọn mốc",
@@ -75,7 +77,7 @@ export const words = {
     compare: "Kéo ngang để so sánh",
     surface: "Hiểu vấn đề",
     system: "Dễ dùng",
-    glide: "Kéo dải kính để chọn giai đoạn",
+    glide: "Kéo dải kính để chọn mốc",
     turn: "Chạm kính để đổi góc nhìn",
     compose: "Chạm kính để soạn lời nhắn",
     signal: "Lưới",
@@ -112,10 +114,17 @@ export const journal = {
       "Người dùng muốn làm gì? Họ đang vướng ở đâu? Câu trả lời giúp mình chọn phong cách thiết kế phù hợp.",
       "Khi có nhiều cách để làm cùng một việc, mình ưu tiên cách người dùng dễ hiểu và dễ thực hiện nhất.",
     ],
+    tour: {
+      pause: "Tạm dừng",
+      resume: "Tiếp tục",
+      replay: "Xem lại",
+      jump: "Chọn mốc",
+    },
     journeyTitle: "Hành trình",
     journeyNote: "Từ HTML và CSS đến dự án full-stack.",
     phases: [
       {
+        id: "foundations",
         range: "T1 – T3",
         title: "Những dòng đầu tiên",
         events: [
@@ -124,6 +133,7 @@ export const journal = {
         ],
       },
       {
+        id: "apps",
         range: "T6 – T7",
         title: "Nhạc và thời tiết",
         events: [
@@ -138,6 +148,7 @@ export const journal = {
         ],
       },
       {
+        id: "tools",
         range: "T8 – T9",
         title: "React, AI và TypeScript",
         events: [
@@ -150,6 +161,7 @@ export const journal = {
         ],
       },
       {
+        id: "now",
         range: "T11 – T12",
         title: "Từ OpenStore đến full-stack",
         events: [
@@ -262,10 +274,17 @@ export const journal = {
       "What are people trying to do? Where do they get stuck? The answers guide my choice of design style.",
       "When there are several ways to do the same thing, I choose the one people will find easiest to understand and use.",
     ],
+    tour: {
+      pause: "Pause",
+      resume: "Resume",
+      replay: "Replay",
+      jump: "Choose milestone",
+    },
     journeyTitle: "My journey",
     journeyNote: "From HTML and CSS to a full-stack project.",
     phases: [
       {
+        id: "foundations",
         range: "Jan – Mar",
         title: "First lines of code",
         events: [
@@ -274,6 +293,7 @@ export const journal = {
         ],
       },
       {
+        id: "apps",
         range: "Jun – Jul",
         title: "Music and weather",
         events: [
@@ -288,6 +308,7 @@ export const journal = {
         ],
       },
       {
+        id: "tools",
         range: "Aug – Sep",
         title: "React, AI and TypeScript",
         events: [
@@ -300,6 +321,7 @@ export const journal = {
         ],
       },
       {
+        id: "now",
         range: "Nov – Dec",
         title: "OpenStore and full-stack",
         events: [

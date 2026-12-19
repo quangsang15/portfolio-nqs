@@ -1,6 +1,7 @@
 import { clamp, type Wing } from "./journey";
 
 export const holdMs = 1050;
+export const unlock = 0.82;
 export const glassModes = [
   "pull",
   "choose",
@@ -23,6 +24,12 @@ export function travel(dx: number, dy: number, width: number) {
   return clamp(
     (Math.abs(dx) - 0.7 * Math.abs(dy)) / Math.min(205, width * 0.31),
   );
+}
+
+// Lifting a glass wall brings its principle into focus. Down returns to
+// the overview. Small screens need the same gesture in a shorter distance.
+export function liftPane(dy: number, height: number, wing: Wing) {
+  return (wing === "wave" ? -1 : 1) * clamp(-dy / Math.min(145, height * 0.21));
 }
 
 export function traceEnd(start: Wing | null, destination: Wing | null) {

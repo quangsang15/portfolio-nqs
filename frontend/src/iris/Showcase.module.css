@@ -1,0 +1,343 @@
+.showcase {
+  position: absolute;
+  inset: 0;
+  font-size: clamp(14px, 1.16vw, 26px);
+}
+.lead,
+.browse {
+  position: absolute;
+  left: var(--pad);
+  text-shadow: 0 2px 14px #010614;
+}
+.lead {
+  top: 23%;
+  width: 23%;
+}
+.lead div {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  text-transform: uppercase;
+  font-size: 0.84em;
+  letter-spacing: 0.22em;
+  color: #d7def1;
+}
+.lead i {
+  width: 4.6em;
+  height: 2px;
+  background: var(--acid);
+}
+.lead h1 {
+  font-weight: 300;
+  font-size: clamp(58px, min(8vw, 14vh), 172px);
+  letter-spacing: -0.055em;
+  line-height: 1;
+  margin: 0.24em 0 0.32em;
+}
+.lead p {
+  color: #d2d9e8;
+  font-size: 1.16em;
+  line-height: 1.45;
+  max-width: 15em;
+  text-wrap: pretty;
+}
+.showcase a {
+  pointer-events: auto;
+}
+.lead a,
+.browse a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 1em;
+  font-weight: 500;
+}
+.lead a {
+  margin-top: 1.65em;
+}
+.lead a span {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--acid);
+  border-radius: 50%;
+  width: 2.75em;
+  height: 2.75em;
+  color: var(--acid);
+  font-size: 1.2em;
+}
+.lead a:hover,
+.browse a:hover {
+  color: var(--acid);
+}
+.browse {
+  bottom: 15%;
+  display: flex;
+  gap: 1.7em;
+}
+.stack a {
+  --drift: var(--sail, 0);
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  overflow: hidden;
+  transform: perspective(98vw) rotateY(calc(-29deg + var(--angle, 0deg)))
+    rotateZ(-6deg) skewX(-17deg);
+  translate: calc(var(--shift, 0px) * 0.68)
+    calc(var(--drift) * 1.4vh + var(--lift, 0px) * 0.75);
+  padding: 2.1vw;
+  border: 1px solid #b3ceffaf;
+  border-radius: 1.15vw;
+  box-shadow:
+    inset -3px -2px 1px #e9faff82,
+    inset 1px 1px 2px #b4bfffaa,
+    2px 4px 0 #95aff271,
+    10px 28px 44px #02060f4f;
+  background: linear-gradient(
+    124deg,
+    #0c142559 6%,
+    #4262a336 34%,
+    #07102573 64%,
+    #a5cfff12
+  );
+  backdrop-filter: saturate(1.95) contrast(1.2);
+  text-shadow:
+    0 1px 5px #020613,
+    0 2px 14px #010b27;
+}
+.stack a::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      107deg,
+      transparent 25%,
+      #b3d5ff14 37%,
+      #eaf2ff3a 38%,
+      transparent 46%
+    ),
+    radial-gradient(ellipse 14% 3% at 37% 0%, #fff, #d5e5ff99 45%, transparent);
+  transform: translateX(calc(30% * var(--drift)));
+}
+.stack a:hover,
+.stack a:focus-visible {
+  border-color: var(--acid);
+  box-shadow:
+    inset -2px -2px 1px #e2fca7,
+    0 0 28px #cada9730;
+}
+.stack a:focus-visible {
+  outline-offset: 3px;
+}
+.stack span {
+  letter-spacing: 0.16em;
+  color: #d2e2ff;
+  font-size: 0.86em;
+  font-variant-numeric: tabular-nums;
+}
+.stack b {
+  margin-top: 0.3em;
+  font-size: clamp(20px, 2.2vw, 49px);
+  line-height: 1.2;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+}
+.stack i {
+  font-weight: 300;
+  color: var(--acid);
+  font-size: 0.72em;
+  font-style: normal;
+}
+.iris {
+  left: 31%;
+  width: 42%;
+  top: 23%;
+  height: 47%;
+  z-index: 1;
+}
+.stack .store {
+  --drift: var(--echo, 0);
+  left: 59%;
+  width: 32%;
+  top: 21%;
+  height: 45%;
+  align-items: flex-end;
+  padding-right: 2vw;
+  border-bottom-color: var(--acid);
+  box-shadow:
+    inset -2px -1px 3px #c6daff52,
+    inset 0 -2px 8px #c6f42b36,
+    0 6px 14px #03051166;
+  background: linear-gradient(149deg, #26304148, #141e30cc 57%, #191f31c4);
+  backdrop-filter: blur(5px);
+}
+.store b {
+  font-size: clamp(16px, 1.68vw, 41px);
+}
+.store svg {
+  width: 49%;
+  min-height: 0;
+  margin: auto 0;
+  color: #bcd2f1;
+}
+.store strong {
+  font-weight: 500;
+  font-size: 0.94em;
+}
+@media (min-aspect-ratio: 11/10) and (max-height: 550px) {
+  .lead {
+    top: 18%;
+  }
+  .lead p {
+    font-size: 1em;
+  }
+  .lead h1 {
+    font-size: 11vh;
+  }
+  .lead a {
+    margin-top: 0.65em;
+  }
+  .browse {
+    bottom: 11%;
+  }
+}
+@media (max-aspect-ratio: 11/10) {
+  .lead {
+    top: 12.8%;
+    right: var(--pad);
+    width: auto;
+  }
+  .lead div {
+    font-size: 0.74em;
+  }
+  .lead h1 {
+    font-size: clamp(42px, 6dvh, 74px);
+    margin: 0.18em 0 0.25em;
+  }
+  .lead p {
+    max-width: 76%;
+    font-size: 1em;
+    line-height: 1.32;
+  }
+  .lead a {
+    position: absolute;
+    right: 0;
+    top: 0.55em;
+    margin: 0;
+    gap: 0.6em;
+  }
+  .lead a span {
+    width: 2.3em;
+    height: 2.3em;
+  }
+  .stack a {
+    transform: perspective(130vw) rotateY(-15deg) rotateZ(-4deg) skewX(-11deg);
+    padding: 4vw;
+    border-radius: 3.6vw;
+    translate: 0 calc(var(--drift) * 0.9vh);
+  }
+  .iris {
+    left: 7%;
+    top: 35%;
+    width: 57%;
+    height: 25%;
+    justify-content: flex-end;
+  }
+  .stack .store {
+    left: 39%;
+    width: 52%;
+    top: 49%;
+    height: 26%;
+    padding: 4vw;
+    justify-content: flex-end;
+  }
+  .store svg {
+    order: -1;
+    margin: 0;
+    width: 45%;
+    margin-bottom: 0.65em;
+  }
+  .store strong {
+    margin-top: 0.6em;
+    font-size: 0.87em;
+  }
+  .stack b {
+    font-size: clamp(20px, 4.7vw, 38px);
+  }
+  .stack span {
+    font-size: 0.76em;
+  }
+  .browse {
+    bottom: max(13%, 70px);
+    gap: 1.2em;
+  }
+}
+@media (max-width: 440px) {
+  .lead p {
+    max-width: 100%;
+  }
+  .stack .store {
+    top: 52%;
+    height: 22%;
+    left: 35%;
+    width: 55%;
+  }
+  .store svg {
+    width: 40%;
+  }
+  .browse {
+    bottom: max(11%, 66px);
+  }
+}
+@media (max-height: 680px) and (max-aspect-ratio: 11/10) {
+  .iris {
+    top: 37%;
+    height: 22%;
+  }
+  .lead h1 {
+    font-size: 36px;
+  }
+  .lead p {
+    font-size: 13px;
+  }
+  .stack a {
+    padding: 3vw;
+  }
+  .stack .store {
+    height: 22%;
+    top: 51%;
+  }
+  .store strong {
+    margin-top: 0.25em;
+  }
+  .browse {
+    bottom: 11%;
+  }
+}
+
+.stack a {
+  border-top-color: #f3f5ff;
+  border-left-color: #9cb2df99;
+}
+.showcase[data-motion="false"] .stack a {
+  translate: 0 0;
+}
+.browse a,
+.lead p {
+  text-shadow:
+    0 0 5px #050912,
+    0 1px 12px #050912,
+    0 1px 2px #050912;
+}
+@media (max-width: 520px) {
+  .stack .iris {
+    padding-bottom: 3vw;
+  }
+  .stack b {
+    font-size: 18px;
+  }
+  .store svg {
+    color: #f5f8ff;
+  }
+}

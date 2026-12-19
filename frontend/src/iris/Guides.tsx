@@ -1,7 +1,7 @@
 import type { RefObject } from "react";
 import type { Locale } from "../i18n";
 import type { Controls } from "./useGlassInput";
-import { words } from "./copy";
+import { journal, words } from "./copy";
 import { modeFor } from "./gestures";
 import css from "./Iris.module.css";
 
@@ -33,6 +33,13 @@ export function Guides({
     return null;
   return (
     <div ref={overlay} className={css.guides} data-mode={mode} hidden={!active}>
+      {mode === "pull" && (
+        <div aria-hidden="true" className={css.threshold}>
+          <div>{journal[locale].labels[1]}</div>
+          <i />
+          <span>{w.release}</span>
+        </div>
+      )}
       {mode === "trace" && (
         <svg className={css.link} aria-hidden="true">
           <path
@@ -80,6 +87,7 @@ export function Guides({
                 key={side}
                 className={css.pin}
                 data-side={side}
+                data-selected={mode === "choose" && page === (a ? 0 : 1)}
                 aria-hidden="true"
               >
                 <svg
@@ -154,8 +162,8 @@ export function Guides({
                     ? w.pull
                     : mode === "choose"
                       ? a
-                        ? w.surface
-                        : w.system
+                        ? "01"
+                        : "02"
                       : mode === "trace"
                         ? a
                           ? w.signal

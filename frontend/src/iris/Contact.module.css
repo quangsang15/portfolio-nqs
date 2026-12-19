@@ -276,3 +276,209 @@
     margin-top: 0.2em;
   }
 }
+
+.profiles {
+  display: flex;
+  gap: 1em;
+  margin-bottom: 1.2em;
+  padding-bottom: 1em;
+  border-bottom: 1px solid #b7cde540;
+}
+.profiles a {
+  flex: 1;
+  display: flex;
+  gap: 0.6em;
+  align-items: center;
+  font-size: 1.08em;
+  min-height: 44px;
+}
+.profiles a:hover,
+.profiles a:focus-visible,
+.profiles span {
+  color: var(--acid);
+}
+.profiles svg {
+  width: 1.4em;
+  height: 1.4em;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+@media (max-height: 600px), (max-width: 370px) {
+  .profiles {
+    gap: 0.5em;
+    margin-bottom: 0.65em;
+    padding-bottom: 0.4em;
+  }
+  .profiles a {
+    font-size: 1em;
+    gap: 0.35em;
+  }
+}
+
+/* Preserve a clear aiming angle for each link beside the figure. */
+@media (min-aspect-ratio: 11/10) and (min-height: 375px) {
+  .profiles {
+    flex-direction: column;
+    gap: 0.46em;
+  }
+  .profiles a {
+    padding-inline: 0.65em;
+  }
+  .profiles a span {
+    margin-left: auto;
+  }
+  .heading {
+    width: 34%;
+    transform: translateY(-50%);
+  }
+}
+.pane [data-cue] {
+  transition:
+    background-color 0.22s,
+    border-color 0.22s,
+    color 0.22s,
+    box-shadow 0.22s;
+}
+.profiles a {
+  border-radius: 7px;
+}
+.pane [data-pointed] {
+  background-color: #c9ff5412;
+  box-shadow:
+    inset 0 0 0 1px #e6ff8190,
+    0 0 22px #cbff6012;
+}
+.pane a[data-pointed] {
+  color: var(--acid);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pane [data-cue] {
+    transition: none;
+  }
+}
+
+@media (min-aspect-ratio: 11/10) and (max-width: 870px) {
+  .heading {
+    width: 28%;
+  }
+  .pane {
+    width: 44%;
+  }
+  .heading h1 {
+    font-size: min(5.1vw, 10dvh);
+  }
+  .heading a {
+    margin-right: 0.8em;
+  }
+}
+@media (min-aspect-ratio: 11/10) and (max-height: 460px) {
+  .profiles {
+    gap: 0;
+    padding-bottom: 0.25em;
+    margin-bottom: 0.4em;
+  }
+  .pane .action {
+    margin-top: 0.5em;
+  }
+}
+
+/* The palm is behind the glass. Only the curled fingertips overlap its rim. */
+.grip {
+  position: absolute;
+  pointer-events: none;
+  display: none;
+  width: 0.056em;
+  height: 0.022em;
+  margin: -0.011em 0 0 -0.024em;
+  border-radius: 999px;
+  background: #0c1323;
+  box-shadow:
+    inset 0.002em 0.004em 0.006em #a5bde791,
+    0.006em 0.005em 0.01em #0009;
+  transform-origin: 0.024em center;
+}
+.grip::before,
+.grip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  border-radius: inherit;
+  box-shadow: inherit;
+  transform: translate(-6%, -86%) rotate(-8deg);
+}
+.grip::after {
+  transform: translate(-10%, 86%) rotate(7deg);
+}
+[data-view="3d"] .grip {
+  display: block;
+  left: 0;
+  top: 0;
+  font-size: var(--hand-size, 0px);
+  transform: translate(var(--hand-x), var(--hand-y)) scale(var(--hold, 0));
+}
+
+/* Leave a landing strip alongside the form on portrait screens. */
+@media (max-aspect-ratio: 11/10) {
+  [data-view]:not([data-view="still"]) .pane {
+    left: clamp(85px, 29%, 240px);
+    right: 4%;
+    max-height: min(56%, calc(87dvh - 154px));
+  }
+  [data-view]:not([data-view="still"]) .pane[data-desk="connect"] {
+    top: clamp(31%, 66% - 178px, 43%);
+    bottom: auto;
+    max-height: min(48%, calc(79dvh - 152px));
+  }
+  [data-view]:not([data-view="still"]) .profiles {
+    flex-direction: column;
+    gap: 0;
+    padding-bottom: 0.45em;
+    margin-bottom: 0.65em;
+  }
+  [data-view]:not([data-view="still"]) .profiles a span {
+    margin-left: auto;
+  }
+  [data-view]:not([data-view="still"]) .profiles a {
+    padding-inline: 0.45em;
+  }
+}
+@media (max-aspect-ratio: 11/10) and (max-height: 690px) {
+  [data-view]:not([data-view="still"]) .pane {
+    font-size: 13px;
+    padding: 10px;
+  }
+  [data-view]:not([data-view="still"]) .heading p {
+    display: none;
+  }
+}
+
+.profiles b {
+  font-weight: inherit;
+}
+/* The painted glass is behind the sleeves, with links and keyboard focus
+   still owned by the real HTML panel. The static view retains its own glass. */
+[data-view="3d"] .pane[data-portrait] {
+  backdrop-filter: none;
+  background: transparent;
+  box-shadow: 0 12px 38px #03071340;
+  border-color: transparent;
+}
+@media (min-aspect-ratio: 11/10) {
+  [data-view="3d"] .pane[data-desk="connect"][data-portrait] {
+    top: 53%;
+  }
+}
+
+/* The tip has a separate margin so that composing text can wrap and scroll. */
+[data-view="3d"] .pane[data-writer] textarea {
+  padding-inline-start: clamp(38px, 4.15vw, 62px);
+  background: linear-gradient(90deg, #06132218, #080f1f69 18%);
+}
+@media (min-aspect-ratio: 11/10) and (min-height: 520px) {
+  [data-view="3d"] .pane[data-portrait][data-desk="message"] {
+    top: 55%;
+  }
+}

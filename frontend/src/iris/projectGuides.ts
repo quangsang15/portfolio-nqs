@@ -1,6 +1,7 @@
-import { Vector3, type Camera, type Mesh } from "three";
-import type { Mode } from "./gestures";
-import type { Wing } from "./journey";
+import { MathUtils, Vector3, type Camera, type Mesh } from "three";
+import { unlock, type Mode } from "./gestures";
+import { trail, type Wing } from "./journey";
+import { trailPosition } from "./trail";
 
 type Point = { x: number; y: number };
 const point = new Vector3();
@@ -19,8 +20,12 @@ function anchor(
     w *
     (mode === "trace"
       ? right
-        ? 0.61
-        : 0.24
+        ? portrait
+          ? 0.78
+          : 0.56
+        : portrait
+          ? 0.28
+          : 0.266
       : mode === "hold"
         ? 0.6
         : right
@@ -30,7 +35,7 @@ function anchor(
           : 0.16);
   const y =
     mode === "trace"
-      ? h * (portrait ? 0.405 : right ? 0.774 : 0.52)
+      ? h * (portrait ? 0.405 : right ? 0.774 : 0.61)
       : mode === "hold"
         ? h * (portrait ? 0.36 : 0.49)
         : h *
@@ -59,7 +64,7 @@ function anchor(
         px < 47 ||
         px > w - 47 ||
         py < Math.min(h * 0.2, 92) ||
-        py > h * (portrait ? 0.42 : 0.765)
+        py > h * (portrait ? (mode === "trace" ? 0.63 : 0.42) : 0.765)
       )
         continue;
       const score = (x - px) ** 2 + (y - py) ** 2;
@@ -119,7 +124,8 @@ export function projectGuides(
     delete node.dataset.joined;
   }
   const { width: w, height: h } = size;
-  node.style.opacity = String(Math.max(0, 1 - Math.abs(progress) * 2.3));
+  node.style.opacity =
+    mode === "pull" ? "1" : String(Math.max(0, 1 - Math.abs(progress) * 2.3));
   if (mode === "compare") {
     const input = node.querySelector("input");
     if (input) {
@@ -177,6 +183,48 @@ export function projectGuides(
   node.dataset.joined = String(joined);
 }
 
+/** Track the inside edges of both panes. Keep the type inside a safe column
+ * when a strong orbit sends an edge outside the viewport. */
+export function projectOpening(
+  stage: HTMLElement,
+  camera: Camera,
+  meshes: Mesh[],
+  entry: number,
+  split: number,
+  lens: number,
+  portrait: boolean,
+) {
+  const lip = (id: number, v: number) => {
+    const mesh = meshes[id];
+    point
+      .fromBufferAttribute(mesh.geometry.attributes.position, 46 * 11 + v)
+      .applyMatrix4(mesh.matrixWorld)
+      .project(camera);
+    return MathUtils.clamp((point.x + 1) * 0.5, 0, 1);
+  };
+  const left = lip(0, 10),
+    right = lip(15, 0);
+  const offset = MathUtils.clamp((left + right) * 0.5 - 0.5, -0.08, 0.08);
+  const style = stage.style;
+  const exposed = MathUtils.smoothstep(entry, 0.25, 0.55);
+  style.setProperty(
+    "--departure",
+    String(MathUtils.smoothstep(entry, 0.025, 0.35)),
+  );
+  style.setProperty("--opening", String(exposed));
+  style.setProperty(
+    "--arrival",
+    String(MathUtils.smoothstep(entry, 0.61, 0.93)),
+  );
+  style.setProperty(
+    "--aperture-x",
+    (portrait ? 0 : offset * 100 * exposed) + "vw",
+  );
+  style.setProperty("--tension", String(split));
+  style.setProperty("--tilt", lens * 4 + "deg");
+  stage.dataset.latched = String(split >= unlock);
+}
+
 // Anchor the cards to persistent UV samples on the moving meshes. Limit
 // callout travel so links remain reachable even after a large orbit.
 export function projectCards(
@@ -208,12 +256,7 @@ export function projectCards(
     [16, 0.144, 8],
   ];
   node.querySelectorAll<HTMLElement>("[data-anchor]").forEach((card, i) => {
-    const type =
-      depth === 2
-        ? "card"
-        : depth === 5 || depth === 8
-          ? "milestone"
-          : "interest";
+    const type = depth === 3 ? "interest" : "milestone";
     let x, y, dot;
     if (type === "interest") {
       const [id, u, v] = coords[i];
@@ -222,21 +265,15 @@ export function projectCards(
       y =
         [0.225, 0.435, 0.777][i] +
         limit(dot.y - [0.28, 0.55, 0.68][i], -0.06, 0.054);
-    } else if (type === "milestone") {
-      const pos = 0.156 + i * 0.229;
+    } else {
+      const pos =
+        depth === 8 ? trailPosition(i, trail.length) : 0.156 + i * 0.229;
       dot = sample(0, (pos + 0.13) / 1.26, 5);
-      x = limit(dot.x, pos - 0.013, pos + 0.013);
+      x = limit(dot.x, pos - 0.012, pos + 0.012);
       y =
         depth === 8
-          ? limit(dot.y - 0.1, 0.32, i === 1 ? 0.625 : 0.69)
+          ? limit(dot.y - 0.108, i < trail.length * 0.4 ? 0.51 : 0.255, 0.69)
           : limit(dot.y - 0.109, 0.32, 0.695);
-    } else {
-      const pos = 0.494 + i * 0.253;
-      const a = sample(0, (pos + 0.13) / 1.26, 6);
-      const b = sample(15, 1 - (pos + 0.13) / 1.26, 4);
-      dot = { x: a.x * 0.55 + b.x * 0.45, y: a.y * 0.55 + b.y * 0.45 };
-      x = limit(dot.x, pos - 0.009, pos + 0.009);
-      y = limit(dot.y, 0.47, 0.562);
     }
     card.dataset.lit = String(i === step);
     card.style.setProperty("--px", x * 100 + "%");

@@ -1,3 +1,7 @@
+import { journal } from "./copy";
+import { makeTrail } from "./trail";
+
+export const trail = makeTrail(journal.vi.phases);
 export const chapters = [
   "home",
   "style",
@@ -37,13 +41,15 @@ export const clamp = (n: number, low = 0, high = 1) =>
 // Additional views stay addressable without adding steps to the main index.
 const pages: Record<string, string[]> = {
   style: ["light", "motion"],
-  journey: ["foundations", "apps", "tools", "now"],
+  journey: journal.vi.phases.map((phase) => phase.id),
   iris: ["overview", "structure", "live"],
   architecture: ["software", "webgl", "systems"],
   timeline: ["model", "light", "input", "reflection"],
 };
 export function readPage(hash: string) {
   const [id, part] = hash.slice(1).split("/");
+  if (id === "journey")
+    return trail.find((stop) => stop.slug === part)?.phase ?? -1;
   return Array.isArray(pages[id]) ? pages[id].indexOf(part) : -1;
 }
 export function neighbour(depth: number, step: -1 | 1) {
@@ -59,9 +65,7 @@ export function readStop(hash: string): Stop {
   );
   if (
     depth <= 0 ||
-    (part !== undefined &&
-      part !== "return" &&
-      !(Array.isArray(pages[id]) && pages[id].includes(part))) ||
+    (part !== undefined && part !== "return" && readPage(hash) < 0) ||
     extra !== undefined
   )
     return { depth: 0, wing: "wave" };

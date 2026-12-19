@@ -1,12 +1,14 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import type { Locale } from "../i18n";
 import css from "./Contact.module.css";
+import { noteInput, stopWriting } from "./writing";
 import type { useMessage } from "./useMessage";
 import { messageLimit, emailLimit } from "../lib/message";
 
 const copy = {
   vi: {
+    profiles: "Hồ sơ của Sáng",
     contact: "Liên hệ",
     message: "Gửi lời nhắn",
     projects: "Dự án",
@@ -38,6 +40,7 @@ const copy = {
     select: "Hãy dùng lệnh Sao chép trên thiết bị.",
   },
   en: {
+    profiles: "Sáng’s profiles",
     contact: "Contact",
     message: "Send a message",
     projects: "Projects",
@@ -74,16 +77,64 @@ const copy = {
 type ContactProps = {
   locale: Locale;
   message: boolean;
+  active: boolean;
   url: (depth: number, page?: number) => string;
   form: ReturnType<typeof useMessage>;
 };
 
-export function Contact({ locale, message, url, form }: ContactProps) {
+export function Contact({ locale, message, active, url, form }: ContactProps) {
   const t = copy[locale];
   const { draft, email, status, enabled, sending, complete, mode } = form;
   const input = useRef<HTMLTextAreaElement>(null);
   const [feedback, setFeedback] = useState<"copied" | "select" | null>(null);
   const pane = useRef<HTMLDivElement>(null);
+  const snapshot = useRef<{
+    message: boolean;
+    top: string;
+    height: string;
+  } | null>(null);
+  // The router commits before the next WebGL frame. Start with the actual
+  // previous box (including an interrupted return) before the first paint.
+  useLayoutEffect(() => {
+    const panel = pane.current;
+    if (!panel || !active) {
+      snapshot.current = null;
+      return;
+    }
+    const measure = () => ({
+      message,
+      top: panel.offsetTop + "px",
+      height: panel.offsetHeight + "px",
+    });
+    const previous = snapshot.current;
+    const next = measure();
+    let motion: Animation | undefined;
+    if (previous && previous.message !== message) {
+      motion = panel.animate(
+        [
+          {
+            top: previous.top,
+            height: previous.height,
+            maxHeight: previous.height,
+          },
+          { top: next.top, height: next.height, maxHeight: next.height },
+        ],
+        { duration: 680, easing: "cubic-bezier(.4,0,.16,1)" },
+      );
+    }
+    const observer = new ResizeObserver(() => {
+      snapshot.current = measure();
+    });
+    observer.observe(panel);
+    return () => {
+      observer.disconnect();
+      motion?.cancel();
+    };
+  }, [message, active]);
+
+  useLayoutEffect(() => {
+    if (pane.current) pane.current.scrollTop = 0;
+  }, [message]);
   useEffect(() => {
     const panel = pane.current;
     if (message && panel && ((status && !sending) || feedback))
@@ -118,7 +169,11 @@ export function Contact({ locale, message, url, form }: ContactProps) {
           </Link>
         )}
       </div>
-      <div className={css.pane} ref={pane}>
+      <div
+        className={css.pane}
+        ref={pane}
+        data-desk={message ? "message" : "connect"}
+      >
         {message ? (
           <form
             method="post"
@@ -136,6 +191,7 @@ export function Contact({ locale, message, url, form }: ContactProps) {
             <p id="draft-note">{t[mode]}</p>
             <textarea
               id="message-draft"
+              data-cue="draft"
               ref={input}
               aria-describedby="draft-note message-status"
               aria-invalid={status === "invalid"}
@@ -146,6 +202,10 @@ export function Contact({ locale, message, url, form }: ContactProps) {
               autoComplete="off"
               spellCheck={false}
               value={draft}
+              onInput={(e) => {
+                if (active && e.isTrusted) noteInput(e.currentTarget);
+              }}
+              onBlur={(e) => stopWriting(e.currentTarget)}
               onChange={(e) => {
                 form.editDraft(e.target.value);
                 setFeedback(null);
@@ -159,6 +219,7 @@ export function Contact({ locale, message, url, form }: ContactProps) {
                 <input
                   type="email"
                   id="reply-email"
+                  data-cue="reply"
                   inputMode="email"
                   autoComplete="email"
                   maxLength={emailLimit}
@@ -202,15 +263,41 @@ export function Contact({ locale, message, url, form }: ContactProps) {
           </form>
         ) : (
           <>
+            <nav aria-label={t.profiles} className={css.profiles}>
+              <a
+                data-cue="github"
+                href="https://github.com/quangsang15"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M8 6a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Zm0 12a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM21 6a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM5.5 8.5v7M18.5 8.5C18.5 16 10 10 7 16" />
+                </svg>
+                <b>GitHub</b> <span aria-hidden="true">↗</span>
+              </a>
+              <a
+                data-cue="linkedin"
+                href="https://www.linkedin.com/in/nguyenquang-sang/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M4 9v11m6-11v11m0-6a5 5 0 0 1 10 0v6" />
+                  <circle cx="4" cy="4" r="1" />
+                </svg>
+                <b>LinkedIn</b> <span aria-hidden="true">↗</span>
+              </a>
+            </nav>
             <h2>{t.invitation}</h2>
             <p>{t[mode]}</p>
-            <Link className={css.action} to={url(7)}>
+            <Link className={css.action} data-cue="compose" to={url(7)}>
               {draft.trim() && !complete ? t.resume : t.write}
               <span aria-hidden="true">→</span>
             </Link>
           </>
         )}
       </div>
+      <i className={css.grip} aria-hidden="true" data-grip="" />
     </>
   );
 }

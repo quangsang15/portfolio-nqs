@@ -1,3 +1,5 @@
+import { currents } from "./currents";
+import { vault } from "./vault";
 import { MathUtils, type Mesh, type BufferGeometry } from "three";
 
 // Lay each of the 24 existing grids along two different rails. The viewing
@@ -16,14 +18,14 @@ export function rail(x: number, k: number, b: boolean, history: boolean) {
     );
   }
   return b
-    ? 0.677 +
-        0.132 * Math.sin(phase - 0.61) +
-        0.235 * MathUtils.smoothstep(x, 0.71, 1.04) +
-        k * (0.136 * Math.cos(phase + 0.54) - 0.041)
-    : 0.48 +
-        0.157 * Math.sin(phase - 0.12) +
-        0.009 * MathUtils.smoothstep(x, 0.68, 0.93) +
-        k * (0.1 * Math.sin(phase + 0.16) - 0.022);
+    ? 0.81 -
+        0.27 * MathUtils.smoothstep(x, 0.28, 0.92) +
+        0.096 * Math.sin(phase * 1.8 + 1.7) +
+        k * (0.072 * Math.cos(phase + 0.54) - 0.038)
+    : 0.79 -
+        0.42 * MathUtils.smoothstep(x, 0.12, 0.8) +
+        0.106 * Math.cos(phase * 1.63 + 0.13) +
+        k * (0.095 * Math.sin(phase + 0.72) - 0.044);
 }
 function bend(source: BufferGeometry, k: number, b: boolean, history: boolean) {
   const uv = source.attributes.uv;
@@ -54,25 +56,49 @@ export function prepareRibbon(
   sideB: boolean,
 ) {
   const base = source.attributes.position.array;
+  const chamber = vault(source, k, sideB);
   const projects = bend(source, k, sideB, false),
     timeline = bend(source, k, sideB, true);
+  const animate = currents(source, timeline, k, sideB);
+  let lastMotion = false;
   let shape = 0,
-    route = 0;
-  return (mesh: Mesh, wave: number, track: number) => {
-    if (wave === shape && track === route) return;
+    route = 0,
+    portal = 0;
+  return (
+    mesh: Mesh,
+    wave: number,
+    track: number,
+    opening = 0,
+    time = 0,
+    spin = 0,
+    water = 0,
+  ) => {
+    const moving = spin > 0 || water > 0;
+    if (
+      !moving &&
+      !lastMotion &&
+      wave === shape &&
+      track === route &&
+      opening === portal
+    )
+      return;
+    lastMotion = moving;
+    portal = opening;
     shape = wave;
     route = track;
     const geometry = mesh.geometry;
     const { position } = geometry.attributes;
     const p = position.array;
-    if (wave === 0 && track === 0) p.set(base);
+    if (wave === 0 && track === 0 && opening === 0) p.set(base);
     else
       for (let i = 0; i < p.length; i++) {
         p[i] =
-          base[i] * (1 - wave - track) +
+          base[i] * (1 - wave - track - opening) +
+          chamber[i] * opening +
           projects[i] * wave +
           timeline[i] * track;
       }
+    if (moving) animate(p, time, spin, water);
     position.needsUpdate = true;
     geometry.computeVertexNormals();
     // Three caches both bounds. Clear the box too for raycasting after a fold.

@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useRef, type RefObject } from "react";
 import { useThree } from "@react-three/fiber";
-import { Raycaster, Vector2, type Mesh } from "three";
-import { clamp, dragged, rotate, type Pose, type Wing } from "./journey";
+import { Raycaster, Vector2, Vector3, type Mesh } from "three";
+import { clamp, dragged, rotate, trail, type Pose, type Wing } from "./journey";
+import { trailIndex, trailRow } from "./trail";
 import {
   bank,
   compareAt,
   holdMs,
+  liftPane,
+  unlock,
   travel,
   traceEnd,
   type SceneMode,
@@ -42,6 +45,7 @@ export function useGlassInput(
     cursor: new Vector2(),
     targets: new Map<Mesh, { x: number; y: number }>(),
     pull: 0,
+    lift: null as number | null,
     split: 0,
     mix: 0.42,
     step: -1,
@@ -57,6 +61,10 @@ export function useGlassInput(
     const aim = target.current;
     let press: Press | null = null;
     let timer = 0;
+    // React Router and the canvas may commit on different frames. Hold a
+    // completed gesture until the new controls mount, including on touch
+    // where pointerleave immediately follows pointerup.
+    let committed = false;
     function compare(amount: number) {
       aim.mix = clamp(amount);
       invalidate();
@@ -68,6 +76,7 @@ export function useGlassInput(
       },
       compare,
       reset() {
+        committed = false;
         cancel();
         aim.pose = { yaw: 0, pitch: 0 };
         aim.mix = 0.42;
@@ -99,8 +108,41 @@ export function useGlassInput(
       if (aim.hovered === hit) return;
       aim.hovered = hit;
     }
+    // The camera follows the runner, especially on portrait screens. A tap
+    // picks the nearest projected stop. A swipe can still reach the full route.
+    const foot = new Vector3();
+    function nearestStop() {
+      let nearest = 0,
+        best = Infinity;
+      const m = meshes[0];
+      for (let i = 0; i < trail.length; i++) {
+        foot
+          .fromBufferAttribute(
+            m.geometry.attributes.position,
+            trailRow(i, trail.length) * 11 + 5,
+          )
+          .applyMatrix4(m.matrixWorld)
+          .project(camera);
+        const d = Math.hypot(
+          (foot.x - aim.cursor.x) * canvas.clientWidth,
+          (foot.y - aim.cursor.y) * canvas.clientHeight,
+        );
+        if (d < best) {
+          best = d;
+          nearest = i;
+        }
+      }
+      return nearest;
+    }
+    const stepAt = (x: number) =>
+      mode === "glide"
+        ? trailIndex(x, trail.length)
+        : Math.floor(clamp(x, 0, 0.999) * 4);
     function down(e: PointerEvent) {
       if (!e.isPrimary || e.button !== 0 || press) return;
+      committed = false;
+      aim.split = 0;
+      aim.lift = null;
       const hit = pick(e) ?? null;
       press = {
         id: e.pointerId,
@@ -116,8 +158,9 @@ export function useGlassInput(
       };
       aim.held = hit;
       if ((mode === "scrub" || mode === "glide") && hit)
-        aim.step = Math.floor(clamp((aim.cursor.x + 1) * 0.5, 0, 0.999) * 4);
-      aim.pull = mode === "trace" ? 0 : 0.24;
+        aim.step =
+          mode === "glide" ? nearestStop() : stepAt((aim.cursor.x + 1) * 0.5);
+      aim.pull = mode === "trace" ? 0 : mode === "pull" ? 0.11 : 0.24;
       highlight(hit);
       canvas.setPointerCapture(e.pointerId);
       canvas.style.cursor = mode === "compare" ? "ew-resize" : "grabbing";
@@ -144,9 +187,8 @@ export function useGlassInput(
         press.moved ||= dragged(dx, dy);
         if ((mode === "glide" || mode === "scrub") && press.hit) {
           const box = canvas.getBoundingClientRect();
-          aim.step = Math.floor(
-            clamp((e.clientX - box.left) / box.width, 0, 0.999) * 4,
-          );
+          if (press.moved || mode === "scrub")
+            aim.step = stepAt((e.clientX - box.left) / box.width);
           pick(e);
           aim.pull =
             mode === "glide"
@@ -170,7 +212,10 @@ export function useGlassInput(
         } else if (press.moved) {
           const x = dx / canvas.clientWidth,
             y = dy / canvas.clientHeight;
-          if (mode === "compare" && press.hit) {
+          if (mode === "choose" && press.hit && Math.abs(dy) > Math.abs(dx)) {
+            aim.lift = liftPane(dy, canvas.clientHeight, bank(press.hit.name));
+            aim.pull = 0.12 * Math.abs(aim.lift);
+          } else if (mode === "compare" && press.hit) {
             const rect = canvas.getBoundingClientRect();
             compare(compareAt(e.clientX, rect.left, rect.width));
           } else if (
@@ -179,10 +224,11 @@ export function useGlassInput(
             Math.abs(dx) > Math.abs(dy)
           ) {
             aim.split = travel(dx, dy, canvas.clientWidth);
-            aim.pull = aim.split * 0.65;
+            aim.pull = aim.split * 0.32;
           } else {
             if (aim.holdStart && Math.hypot(dx, dy) < 23) return;
             aim.holdStart = 0;
+            aim.lift = null;
             aim.split = 0;
             aim.pose = rotate(press.from, x, y);
             aim.pull = clamp(0.3 + Math.hypot(x, y) * 3);
@@ -212,8 +258,12 @@ export function useGlassInput(
       if (id !== undefined && canvas.hasPointerCapture(id))
         canvas.releasePointerCapture(id);
       aim.held = null;
+      if (!committed) {
+        aim.lift = null;
+        aim.split = 0;
+      }
       aim.step = -1;
-      aim.pull = aim.split = aim.holdStart = 0;
+      aim.pull = aim.holdStart = 0;
       if (!keepOrigin) aim.origin = null;
       aim.joined = false;
       highlight(null);
@@ -243,9 +293,19 @@ export function useGlassInput(
         select(index);
         return;
       }
+      if (mode === "choose" && hit && aim.lift !== null) {
+        const dy = e.clientY - press.y;
+        const choice = aim.lift;
+        committed = dy > 40 || Math.abs(choice) > 0.48;
+        if (committed) aim.lift = Math.sign(choice);
+        cancel();
+        if (dy > 40) select(-1);
+        else if (Math.abs(choice) > 0.48) select(choice < 0 ? 0 : 1);
+        return;
+      }
       const reveal =
         hit &&
-        ((mode === "pull" && (!moved || aim.split >= 0.82)) ||
+        ((mode === "pull" && (!moved || aim.split >= unlock)) ||
           ((mode === "choose" ||
             mode === "turn" ||
             mode === "compose" ||
@@ -253,6 +313,7 @@ export function useGlassInput(
             !moved));
       if (mode === "compare" && hit && !moved)
         compare(bank(hit.name) === "wave" ? 1 : 0);
+      committed = mode === "pull" && !!reveal;
       cancel();
       if (reveal && hit) open(bank(hit.name));
     }
@@ -266,6 +327,17 @@ export function useGlassInput(
       cancel();
     }
     canvas.style.cursor = "grab";
+    // The projected handles sit above the two project links. Forward their
+    // press to the same mesh picker and keep the drag captured on canvas.
+    const stage = canvas.closest("main");
+    function handleDown(e: PointerEvent) {
+      if (
+        e.target instanceof Element &&
+        e.target.closest('[data-mode="trace"] [data-side]')
+      )
+        down(e);
+    }
+    if (mode === "trace") stage?.addEventListener("pointerdown", handleDown);
     canvas.addEventListener("pointerdown", down);
     canvas.addEventListener("pointermove", move);
     canvas.addEventListener("pointerup", up);
@@ -274,6 +346,7 @@ export function useGlassInput(
     canvas.addEventListener("lostpointercapture", lost);
     window.addEventListener("blur", blur);
     return () => {
+      stage?.removeEventListener("pointerdown", handleDown);
       canvas.removeEventListener("pointerdown", down);
       canvas.removeEventListener("pointermove", move);
       canvas.removeEventListener("pointerup", up);
@@ -281,6 +354,7 @@ export function useGlassInput(
       canvas.removeEventListener("pointercancel", lost);
       canvas.removeEventListener("lostpointercapture", lost);
       window.removeEventListener("blur", blur);
+      committed = false;
       cancel();
       controls.current = null;
     };

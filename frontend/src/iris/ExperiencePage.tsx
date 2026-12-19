@@ -25,6 +25,7 @@ import {
 import {
   chapters,
   routeOrder,
+  trail,
   projectForReturn,
   sectionOf,
   neighbour,
@@ -37,6 +38,7 @@ import type { Controls } from "./useGlassInput";
 import { Guides } from "./Guides";
 import { modeFor } from "./gestures";
 import { journal } from "./copy";
+import { useTrail } from "./useTrail";
 import { Contact } from "./Contact";
 import { useMessage } from "./useMessage";
 import { Chapters } from "./Chapters";
@@ -45,6 +47,9 @@ import css from "./Iris.module.css";
 const Pavilion = lazy(() => import("./Pavilion"));
 const identity = "Nguyễn Quang Sáng";
 
+function urlForStop(locale: Locale, search: string, index: number) {
+  return localizedPath(locale, search, 8) + "/" + trail[index].slug;
+}
 export function ExperiencePage() {
   const { lang } = useParams();
   const location = useLocation();
@@ -74,6 +79,11 @@ function Journey({ locale }: { locale: Locale }) {
   const capable = !failed && webgl;
   const still = !capable || paused || (reduced && !optedIn);
   const active = !still && painted;
+  const tour = useTrail(locale, active && depth === 8);
+  const stopUrl = useCallback(
+    (index: number) => urlForStop(locale, search, index),
+    [locale, search],
+  );
   const onPaint = useCallback(() => setPainted(true), []);
   const onFail = useCallback(() => setFailed(true), []);
   const controls = useRef<Controls>(null);
@@ -89,9 +99,10 @@ function Journey({ locale }: { locale: Locale }) {
   );
   const open = useCallback(
     (side: Wing) => {
-      if (depth === 1)
-        navigate(url(1, side === "wave" ? 0 : 1), { replace: true });
-      else if (depth === 10)
+      if (depth === 1) {
+        const chosen = side === "wave" ? 0 : 1;
+        navigate(url(1, page === chosen ? -1 : chosen), { replace: true });
+      } else if (depth === 10)
         navigate(
           localizedPath(
             locale,
@@ -105,11 +116,17 @@ function Journey({ locale }: { locale: Locale }) {
         navigate(url(4, depth === 3 ? 2 : 1));
       else navigate(url(neighbour(depth, 1)));
     },
-    [depth, navigate, url, locale, search, wing],
+    [depth, navigate, url, locale, search, wing, page],
   );
+  const { run } = tour;
   const select = useCallback(
-    (index: number) => navigate(url(depth, index), { replace: true }),
-    [depth, navigate, url],
+    (index: number) => {
+      if (active && depth === 8) run.choose(index, performance.now());
+      navigate(depth === 8 ? stopUrl(index) : url(depth, index), {
+        replace: true,
+      });
+    },
+    [active, depth, navigate, run, url, stopUrl],
   );
 
   useLayoutEffect(() => {
@@ -149,6 +166,7 @@ function Journey({ locale }: { locale: Locale }) {
         e.defaultPrevented ||
         (menu.current?.hidePopover && menu.current.matches(":popover-open")) ||
         e.isComposing ||
+        e.target instanceof HTMLSelectElement ||
         e.target instanceof HTMLTextAreaElement ||
         (e.target instanceof HTMLInputElement && e.key !== "Escape")
       )
@@ -228,7 +246,9 @@ function Journey({ locale }: { locale: Locale }) {
                 overlay={overlay}
                 details={details}
                 open={open}
-                page={page}
+                run={tour.run}
+                stops={tour.stops}
+                page={depth === 8 ? tour.target : page}
                 select={select}
                 onPaint={onPaint}
                 onFail={onFail}
@@ -312,7 +332,11 @@ function Journey({ locale }: { locale: Locale }) {
                 lang={l}
                 aria-label={l === "vi" ? "Tiếng Việt" : "English"}
                 aria-current={locale === l ? "page" : undefined}
-                to={localizedPath(l, search, depth, wing, page)}
+                to={
+                  depth === 8
+                    ? urlForStop(l, search, tour.target)
+                    : localizedPath(l, search, depth, wing, page)
+                }
                 replace
               >
                 {l.toUpperCase()}
@@ -340,11 +364,18 @@ function Journey({ locale }: { locale: Locale }) {
           </div>
         </section>
       ) : depth === 1 ? (
-        <section className={css.details} key={chapter} ref={details}>
+        <section
+          className={css.details}
+          key={chapter}
+          ref={details}
+          data-pane={page === 0 ? "left" : page === 1 ? "right" : undefined}
+        >
           <div className={css.field}>
             02 <i /> {copy.styleContext}
           </div>
-          <h1 tabIndex={-1}>{label}</h1>
+          <h1 tabIndex={-1}>
+            {page < 0 ? label : t(page === 0 ? "surface" : "system")}
+          </h1>
           <p aria-live="polite">
             {page < 0 ? copy.styleIntro : copy.styleDetails[page]}
           </p>
@@ -356,6 +387,7 @@ function Journey({ locale }: { locale: Locale }) {
                 replace
                 aria-current={page === i ? "true" : undefined}
               >
+                {active && <small aria-hidden="true">0{i + 1}</small>}
                 {t(item)}
               </Link>
             ))}
@@ -375,9 +407,14 @@ function Journey({ locale }: { locale: Locale }) {
           </div>
         </section>
       ) : (
-        <section className={css.spread} key={chapter} ref={details}>
+        <section
+          className={css.spread}
+          key={depth === 6 || depth === 7 ? "desk" : chapter}
+          ref={details}
+        >
           {depth === 6 || depth === 7 ? (
             <Contact
+              active={active}
               locale={locale}
               message={depth === 7}
               url={url}
@@ -385,6 +422,9 @@ function Journey({ locale }: { locale: Locale }) {
             />
           ) : (
             <Chapters
+              chooseStop={select}
+              tour={tour}
+              stopUrl={stopUrl}
               depth={depth}
               page={page}
               active={active}

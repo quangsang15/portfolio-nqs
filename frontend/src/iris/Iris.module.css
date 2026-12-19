@@ -380,28 +380,6 @@
   height: 1px;
   overflow: hidden;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .stage[data-view="3d"] .details,
-  .stage[data-view="3d"] .details p span {
-    animation: appear 0.52s ease-out both;
-  }
-  .stage[data-view="3d"] .details {
-    animation-delay: 0.15s;
-  }
-}
-@keyframes appear {
-  from {
-    opacity: 0;
-    filter: blur(6px);
-    clip-path: inset(0 49%);
-  }
-  to {
-    opacity: 1;
-    filter: blur(0);
-    clip-path: inset(-12%);
-  }
-}
-
 @media (max-width: 1050px) {
   .stage {
     --pad: 4vw;
@@ -1124,6 +1102,12 @@
   border-bottom: 1px solid #bbd4ff4a;
   pointer-events: auto;
 }
+.choices small {
+  margin-inline-end: 0.68em;
+  font-size: 0.73em;
+  font-variant-numeric: tabular-nums;
+  color: var(--acid);
+}
 .choices a[aria-current],
 .choices a:hover {
   color: var(--acid);
@@ -1462,5 +1446,249 @@
   }
   .intro h1 {
     font-size: min(5.4vw, 9.7vh);
+  }
+}
+
+/* The opening and its label travel on the same clock as the glass. */
+.threshold {
+  position: absolute;
+  left: calc(50% + var(--aperture-x, 0px));
+  top: 42%;
+  width: max-content;
+  text-align: center;
+  transform: translate(-50%, -50%) perspective(900px)
+    translateZ(calc(-250px * (1 - var(--opening, 0))));
+  opacity: var(--opening, 0);
+  text-shadow:
+    0 1px 12px #050812,
+    0 0 28px #050812,
+    0 2px 4px #000;
+}
+.threshold::before {
+  content: "";
+  position: absolute;
+  inset: -65% -45%;
+  background: radial-gradient(ellipse, #060a14c9, transparent 70%);
+  z-index: -1;
+}
+.threshold div {
+  font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif;
+  font-weight: 350;
+  font-size: clamp(34px, min(5.5vw, 9vh), 116px);
+  letter-spacing: calc(-0.048em + (1 - var(--opening, 0)) * 0.13em);
+  color: #f0f5ff;
+}
+.threshold i {
+  position: relative;
+  display: block;
+  width: clamp(106px, 12vw, 190px);
+  height: 2px;
+  margin: 1.1em auto 0.75em;
+  background: #e5edff42;
+}
+.threshold i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #f3f8ff;
+  transform: scaleX(var(--tension, 0));
+  box-shadow: 0 0 10px currentColor;
+}
+.threshold span {
+  opacity: 0;
+  font-size: clamp(14px, 1.07vw, 21px);
+}
+.stage[data-latched="true"] .threshold span {
+  opacity: 1;
+  color: var(--acid);
+}
+.stage[data-latched="true"] .threshold i::after {
+  transform: none;
+  background: var(--acid);
+}
+.guides[data-mode="pull"] .pin {
+  opacity: calc(1 - var(--departure, 0));
+}
+.guides[data-mode="choose"] .pin[data-selected="true"] {
+  color: var(--acid);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage[data-view="3d"] .intro {
+    opacity: calc(1 - var(--departure, 0));
+    translate: calc(-9vw * var(--departure, 0)) 0;
+    rotate: y calc(27deg * var(--departure, 0));
+  }
+  .stage[data-view="3d"] .details h1 {
+    opacity: var(--opening, 1);
+    scale: calc(0.77 + 0.23 * var(--opening, 1));
+  }
+  .stage[data-view="3d"]
+    .details:not(:has(a:focus-visible))
+    :is(.field, p, .choices, .actions) {
+    opacity: var(--arrival, 1);
+    translate: 0 calc(1.45em * (1 - var(--arrival, 1)));
+  }
+}
+@media (min-aspect-ratio: 11/10) and (min-height: 631px) {
+  .stage[data-view="3d"] .details {
+    top: 43%;
+    left: calc(50% + var(--aperture-x, 0px));
+    transform: translate(-50%, -50%) translateY(var(--lift, 0px));
+  }
+  .stage[data-view="3d"] .details h1 {
+    font-size: clamp(44px, min(5.5vw, 9vh), 116px);
+    transform: perspective(1180px) rotateY(var(--tilt, 0deg));
+  }
+  .stage[data-view="3d"] .details p {
+    max-width: min(33vw, 29em);
+    margin-top: 1em;
+  }
+}
+@media (max-aspect-ratio: 11/10) {
+  .threshold {
+    top: 35%;
+  }
+  .stage[data-view="3d"] .intro {
+    translate: 0 calc(-7vh * var(--departure, 0));
+  }
+}
+
+/* A selected principle lives on the pane the visitor just lifted. */
+.stage:has([data-pane="left"]) {
+  --anchor: 22%;
+}
+.stage:has([data-pane="right"]) {
+  --anchor: 78%;
+}
+.stage .details[data-pane] {
+  text-shadow: 0 1px 9px #030915;
+}
+.stage .details[data-pane] h1 {
+  text-shadow: 0 2px 18px #030914a3;
+}
+.stage .details[data-pane]::before {
+  content: "";
+  position: absolute;
+  inset: -21% -17%;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse closest-side,
+    #060e1cde 0%,
+    #060c18a6 63%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+@media (min-aspect-ratio: 11/10) {
+  .stage .details[data-pane] {
+    top: 46%;
+    left: calc(var(--anchor) + var(--aperture-x, 0px) * 0.19);
+    transform: translate(-50%, -50%);
+    width: 32%;
+    text-align: left;
+  }
+  .stage .details[data-pane="right"] {
+    text-align: right;
+  }
+  .stage .details[data-pane] h1 {
+    font-size: clamp(30px, min(4.65vw, 8.4vh), 112px);
+  }
+  .stage .details[data-pane] p {
+    margin-inline: 0;
+    max-width: none;
+    font-size: clamp(14px, min(1.26vw, 2.9vh), 25px);
+  }
+  .stage .details[data-pane] :is(.field, .choices, .actions) {
+    justify-content: flex-start;
+  }
+  .stage .details[data-pane="right"] :is(.field, .choices, .actions) {
+    justify-content: flex-end;
+  }
+  .stage .details[data-pane] .field {
+    letter-spacing: 0.14em;
+    gap: 0.75em;
+  }
+  .stage .guides[data-mode="choose"] .pin[data-selected="true"] {
+    opacity: 0;
+  }
+}
+@media (max-aspect-ratio: 11/10) {
+  .stage .details[data-pane] {
+    width: 84%;
+    left: 50%;
+    text-align: left;
+  }
+  .stage .details[data-pane="right"] {
+    text-align: right;
+  }
+  .stage .details[data-pane] p {
+    margin-inline: 0;
+    max-width: none;
+  }
+  .stage .details[data-pane] :is(.field, .choices, .actions) {
+    justify-content: flex-start;
+  }
+  .stage .details[data-pane="right"] :is(.field, .choices, .actions) {
+    justify-content: flex-end;
+  }
+  .stage .details[data-pane] .field {
+    gap: 0.6em;
+    letter-spacing: 0.11em;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage[data-view="3d"] .details {
+    transition:
+      left 0.69s cubic-bezier(0.22, 0.8, 0.19, 1),
+      width 0.62s ease;
+  }
+}
+
+.stage .details[data-pane] h1 {
+  transform: none;
+}
+.guides[data-mode="trace"] .pin {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: crosshair;
+}
+.guides[data-mode="trace"] .pin span {
+  pointer-events: none;
+}
+.stage[data-chapter="projects"] .art::after {
+  background:
+    linear-gradient(90deg, #06080f87, transparent 35%),
+    linear-gradient(
+      180deg,
+      #060911a9,
+      transparent 19%,
+      transparent 71%,
+      #050811db
+    );
+}
+@media (max-aspect-ratio: 11/10) {
+  .stage[data-chapter="projects"] .art::after {
+    background: linear-gradient(
+      180deg,
+      #030710e8,
+      #050913ba 27%,
+      transparent 44%,
+      #07102273 66%,
+      #030813cb
+    );
+  }
+}
+
+@media (max-aspect-ratio: 11/10) {
+  /* Keep the foreground portrait clear of the vignette used for footer text. */
+  .stage[data-view="3d"]:is([data-chapter="connect"], [data-chapter="message"])
+    .art::after {
+    background: linear-gradient(
+      180deg,
+      #050912dc,
+      transparent 20%,
+      transparent 79%,
+      #040710d1 94%
+    );
   }
 }
